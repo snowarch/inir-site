@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 jobs:
-  # What the published site was built from is in the gh-pages commit ("hub <sha>", "stats <sha>", "docs <sha>"): a
+  # What the published site was built from is in the gh-pages commit ("hub <sha>", "hub-prerelease <sha>", ...): a
   # scheduled run builds only when a source moved since. The stats branch counts as a source: the catalogue carries its
   # downloads, installs, votes and reactions, and every shell reads them from inir.space/hub/index.json, so a new
   # stats.json reached people only with the next day's build.
@@ -27,6 +27,7 @@ jobs:
     outputs:
       build: ${{ steps.look.outputs.build }}
       hub: ${{ steps.look.outputs.hub }}
+      prerelease: ${{ steps.look.outputs.prerelease }}
       stats: ${{ steps.look.outputs.stats }}
       docs: ${{ steps.look.outputs.docs }}
     steps:
@@ -35,18 +36,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           hub=$(git ls-remote https://github.com/snowarch/inir-hub refs/heads/main | cut -f1)
+          prerelease=$(git ls-remote https://github.com/snowarch/inir-hub refs/heads/prerelease | cut -f1)
           stats=$(git ls-remote https://github.com/snowarch/inir-hub refs/heads/stats | cut -f1)
           docs=$(git ls-remote https://github.com/snowarch/iNiR refs/heads/main | cut -f1)
           echo "hub=$hub" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
           echo "stats=$stats" >> "$GITHUB_OUTPUT"
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
           build=true
           if [ "${{ github.event_name }}" = schedule ] && [ "${{ github.event.schedule }}" != '17 5 * * *' ]; then
             last=$(gh api "repos/${{ github.repository }}/commits/gh-pages" --jq .commit.message 2>/dev/null || true)
-            if grep -qx "hub $hub" <<<"$last" && grep -qx "stats $stats" <<<"$last" && grep -qx "docs $docs" <<<"$last"; then build=false; fi
+            if grep -qx "hub $hub" <<<"$last" && grep -qx "hub-prerelease $prerelease" <<<"$last" && grep -qx "stats $stats" <<<"$last" && grep -qx "docs $docs" <<<"$last"; then build=false; fi
           fi
           echo "build=$build" >> "$GITHUB_OUTPUT"
-          echo "hub ${hub::7}, stats ${stats::7}, docs ${docs::7}: build=$build"
+          echo "hub ${hub::7}, hub-prerelease ${prerelease::7}, stats ${stats::7}, docs ${docs::7}: build=$build"
 
   build:
     needs: moved
@@ -96,6 +99,21 @@ jobs:
           (cd hub && inir hub build --out "$GITHUB_WORKSPACE/hub-out" \
             --packages-at https://github.com/snowarch/inir-hub/releases/download/packages)
           mkdir -p hub-out/schema && cp hub/schema/hub.schema.json hub-out/schema/
+      # inir.space/hub/prerelease: the hub's prerelease, for a base on its prerelease branch (inir-cli hub.go
+      # Prerelease). It names the base's prerelease tip, which bin/ship pushes first: an older base keeps the plugins
+      # it has. One that does not build never holds hub main back: the published one stays.
+      - name: Build the prerelease catalogue
+        run: |
+          git -C hub fetch -q origin prerelease
+          git -C hub checkout -q ${{ needs.moved.outputs.prerelease || 'FETCH_HEAD' }}
+          base=$(git ls-remote https://github.com/snowarch/iNiR refs/heads/prerelease | cut -f1)
+          if ! (cd hub && inir hub build --out "$GITHUB_WORKSPACE/hub-out/prerelease" --base "${base:?}"); then
+            echo "::error::hub prerelease does not build; inir.space/hub/prerelease stays as published"
+            rm -rf hub-out/prerelease
+            { git init -q old && git -C old fetch -q --depth 1 https://github.com/${{ github.repository }} gh-pages &&
+              git -C old archive FETCH_HEAD hub/prerelease | tar -x --strip-components=1 -C hub-out; } || true
+          fi
+          git -C hub checkout -q ${{ needs.moved.outputs.hub || 'origin/main' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -118,6 +136,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "build: publish site" -m "hub ${{ needs.moved.outputs.hub }}
+          hub-prerelease ${{ needs.moved.outputs.prerelease }}
           stats ${{ needs.moved.outputs.stats }}
           docs ${{ needs.moved.outputs.docs }}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
