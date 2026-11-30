@@ -99,9 +99,6 @@ jobs:
           (cd hub && inir hub build --out "$GITHUB_WORKSPACE/hub-out" \
             --packages-at https://github.com/snowarch/inir-hub/releases/download/packages)
           mkdir -p hub-out/schema && cp hub/schema/hub.schema.json hub-out/schema/
-      # inir.space/hub/prerelease: the hub's prerelease, for a base on its prerelease branch (inir-cli hub.go
-      # Prerelease). It names the base's prerelease tip, which bin/ship pushes first: an older base keeps the plugins
-      # it has. One that does not build never holds hub main back: the published one stays.
       - name: Build the prerelease catalogue
         run: |
           git -C hub fetch -q origin prerelease
