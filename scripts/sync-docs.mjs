@@ -163,8 +163,9 @@ if (existsSync(changelogFile)) {
 	const heads = [...log.matchAll(/^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/gm)];
 	heads.forEach((head, i) => {
 		const section = log.slice(head.index + head[0].length, heads[i + 1]?.index ?? log.length);
-		const title = section.match(/^\*\*(.+)\*\*$/m)?.[1] ?? null;
-		const summary = section.split('\n\n').map((part) => part.trim()).find((part) => part && !/^[#>*-]/.test(part)) ?? null;
+		const [preamble] = section.split(/^### /m, 1);
+		const title = preamble.match(/^\*\*(.+)\*\*$/m)?.[1] ?? null;
+		const summary = preamble.split('\n\n').map((part) => part.trim()).find((part) => part && !/^[#>*-]/.test(part)) ?? null;
 		// A "#### Area" line inside a section groups the items under it (3.0 on); older sections have none.
 		const list = (name) => {
 			let group = null;

@@ -101,7 +101,7 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 					{latest.summary && <p class="sum">{latest.summary}</p>}
 				</div>
 				<ul class="hl">
-					{latest.added.slice(0, 6).map((item) => <li><b>{item.name ?? 'New'}</b><span>{item.text}</span></li>)}
+					{[...latest.added, ...latest.changed, ...latest.fixed].slice(0, 6).map((item) => <li>{item.name && <b>{item.name}</b>}<span>{item.text}</span></li>)}
 				</ul>
 			</div>
 			{releases.length > 1 && (
