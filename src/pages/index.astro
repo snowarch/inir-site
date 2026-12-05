@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
 import { day, hub, releases, version } from '../lib/data';
+import shots from '../shots.generated.json';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const docs = (path = '') => `${base}docs/${path}`;
@@ -18,11 +19,12 @@ const iris = latest?.iris;
 // The README's pictures and the last release's, every family and what is new.
 const reel = ['readme-hero', '3.1-glyphs', 'readme-iris', 'readme-material', 'readme-waffle', '3.1-compositor', '3.1-radio'];
 
-const families = [
-	{ hub: 'ii', name: 'Material ii', shot: 'material-1' },
-	{ hub: 'waffle', name: 'Waffle', shot: 'waffle-1' },
-	{ hub: 'iris', name: 'iRiS', shot: 'iris-dock' },
-].map((family) => ({ ...family, version: hub?.items.find((item) => item.id === family.hub)?.version }));
+const familyShots = shots.families;
+const families = (familyShots?.variants ?? []).map((variant) => ({
+	name: variant.family === 'ii' ? 'Material ii' : variant.label,
+	src: `${familyShots.at}${variant.file}`,
+	version: hub?.items.find((item) => item.id === variant.family)?.version,
+}));
 
 const distros = [
 	{ id: 'archlinux', name: 'Arch', doc: 'install/' },
@@ -84,7 +86,7 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 		<div class="cells">
 			{families.map((family) => (
 				<a class="fam" href={docs('panel-families/')}>
-					<img {...shot(family.shot)} sizes="(max-width: 900px) 94vw, 380px" width="1920" height="1080" alt={`iNiR, ${family.name} family`} loading="lazy" />
+					<img src={family.src} width={familyShots.width} height={familyShots.height} alt={`iNiR, ${family.name} family`} loading="lazy" />
 					<p>{family.name}{family.version && <span class="tag">v{family.version}</span>}</p>
 				</a>
 			))}

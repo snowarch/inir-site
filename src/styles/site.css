@@ -88,7 +88,7 @@ h2 { font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.02e
 .reel-name { color: var(--fg-2); }
 
 /* Families */
-.cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cells > * + * { border-left: 1px solid var(--line); }
 .fam { padding: 16px; transition: background 0.2s; }
 .fam:hover { background: var(--bg-2); }
