@@ -110,6 +110,9 @@ jobs:
             { git init -q old && git -C old fetch -q --depth 1 https://github.com/${{ github.repository }} gh-pages &&
               git -C old archive FETCH_HEAD hub/prerelease | tar -x --strip-components=1 -C hub-out; } || true
           fi
+          if [ -f hub/.github/admission.py ]; then
+            cp hub/.github/admission.py "$RUNNER_TEMP/hub-admission.py"
+          fi
           git -C hub checkout -q ${{ needs.moved.outputs.hub || 'origin/main' }}
       - name: Check immutable Hub publication against the currently served catalogue
         run: |
@@ -122,8 +125,20 @@ jobs:
             "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json hub-out/prerelease/index.json
           # Read the previously served prerelease, not the one built in this
           # deploy: a same-run prerelease build is not a staged package.
-          python3 hub/.github/admission.py staging "$RUNNER_TEMP/previous-hub/hub/index.json" \
-            "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json
+          policy=hub/.github/admission.py
+          [ -f "$policy" ] || policy="$RUNNER_TEMP/hub-admission.py"
+          if [ -f "$policy" ]; then
+            python3 "$policy" staging "$RUNNER_TEMP/previous-hub/hub/index.json" \
+              "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json
+          else
+            identity() {
+              jq -cS '[.items[] | {id,kind,version,sha256,provides,url,minInir,permissions,hosts,requires,authors}] | sort_by(.id)' "$1"
+            }
+            if ! cmp -s <(identity "$RUNNER_TEMP/previous-hub/hub/index.json") <(identity hub-out/index.json); then
+              echo "::error::Stable catalogue changed before the Hub admission policy was available"
+              exit 1
+            fi
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
