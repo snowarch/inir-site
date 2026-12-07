@@ -120,6 +120,10 @@ jobs:
           git archive FETCH_HEAD hub/index.json hub/packages hub/prerelease/index.json hub/prerelease/packages | tar -x -C "$RUNNER_TEMP/previous-hub"
           python3 scripts/check-hub-versions.py "$RUNNER_TEMP/previous-hub/hub/index.json" \
             "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json hub-out/prerelease/index.json
+          # Read the previously served prerelease, not the one built in this
+          # deploy: a same-run prerelease build is not a staged package.
+          python3 hub/.github/admission.py staging "$RUNNER_TEMP/previous-hub/hub/index.json" \
+            "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
