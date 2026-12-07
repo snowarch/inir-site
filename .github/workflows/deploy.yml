@@ -111,6 +111,15 @@ jobs:
               git -C old archive FETCH_HEAD hub/prerelease | tar -x --strip-components=1 -C hub-out; } || true
           fi
           git -C hub checkout -q ${{ needs.moved.outputs.hub || 'origin/main' }}
+      - name: Check immutable Hub publication against the currently served catalogue
+        run: |
+          git fetch --quiet --depth=1 origin gh-pages
+          python3 -B scripts/test-hub-versions.py
+          mkdir -p "$RUNNER_TEMP/previous-hub"
+          echo "HUB_PUBLICATION_BASE=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          git archive FETCH_HEAD hub/index.json hub/packages hub/prerelease/index.json hub/prerelease/packages | tar -x -C "$RUNNER_TEMP/previous-hub"
+          python3 scripts/check-hub-versions.py "$RUNNER_TEMP/previous-hub/hub/index.json" \
+            "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json hub-out/prerelease/index.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -126,14 +135,16 @@ jobs:
       - name: Publish to gh-pages
         if: github.event_name != 'pull_request'
         run: |
+          hub=$(jq -er .commit dist/hub/index.json)
+          prerelease=$(jq -er .commit dist/hub/prerelease/index.json)
           touch dist/.nojekyll
           cd dist
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "build: publish site" -m "hub ${{ needs.moved.outputs.hub }}
-          hub-prerelease ${{ needs.moved.outputs.prerelease }}
+          git commit -q -m "build: publish site" -m "hub $hub
+          hub-prerelease $prerelease
           stats ${{ needs.moved.outputs.stats }}
           docs ${{ needs.moved.outputs.docs }}"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+          git push -q --force-with-lease="refs/heads/gh-pages:$HUB_PUBLICATION_BASE" "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

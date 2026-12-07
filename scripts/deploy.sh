@@ -9,10 +9,17 @@ remote="$(git remote get-url origin)"
 name="$(git config user.name)"; email="$(git config user.email)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+# The local publication path has the same immutable-version gate as CI.
+git fetch --quiet --depth=1 origin gh-pages
+baseline=$(git rev-parse FETCH_HEAD)
+git archive FETCH_HEAD hub/index.json hub/packages hub/prerelease/index.json hub/prerelease/packages | tar -x -C "$work"
+python3 scripts/check-hub-versions.py "$work/hub/index.json" "$work/hub/prerelease/index.json" dist/hub/index.json dist/hub/prerelease/index.json
+# Only the verified candidate is staged below.
+rm -r "$work/hub"
 cp -r dist/. "$work"
 cd "$work"
 git init -q -b gh-pages
 git add -A
 git -c user.name="$name" -c user.email="$email" commit -q -m "build: publish site"
-git push -q -f "$remote" gh-pages
+git push -q --force-with-lease="refs/heads/gh-pages:$baseline" "$remote" gh-pages
 echo "Published to gh-pages."
