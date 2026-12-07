@@ -123,6 +123,27 @@ jobs:
           git archive FETCH_HEAD hub/index.json hub/packages hub/prerelease/index.json hub/prerelease/packages | tar -x -C "$RUNNER_TEMP/previous-hub"
           python3 scripts/check-hub-versions.py "$RUNNER_TEMP/previous-hub/hub/index.json" \
             "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json hub-out/prerelease/index.json
+          # A reset must not become visible before the base can order it.
+          for channel in stable prerelease; do
+            if [ "$channel" = stable ]; then
+              index=hub-out/index.json
+              commit=$(git -C inir rev-parse HEAD)
+            else
+              index=hub-out/prerelease/index.json
+              commit=$(jq -r '.base // ""' "$index")
+            fi
+            minimum=$(jq -r '.items[] | select(.id == "nihil" and .versionEpoch == 1) | .minInir' "$index")
+            [ -n "$minimum" ] || continue
+            [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            raw="https://raw.githubusercontent.com/snowarch/iNiR/$commit"
+            version=$(curl -fsSL --max-time 15 "$raw/VERSION")
+            cli=$(curl -fsSL --max-time 15 "$raw/sdata/prebuilt.json" | jq -er '.cli.version')
+            if [ "$(printf '%s\n%s\n' "$minimum" "$version" | sort -V | head -1)" != "$minimum" ] ||
+               [ "$(printf '%s\n%s\n' 0.2.24 "$cli" | sort -V | head -1)" != 0.2.24 ]; then
+              echo "::error::NiHiL reset needs a compatible base and migration-aware CLI (0.2.24 or newer)"
+              exit 1
+            fi
+          done
           # Read the previously served prerelease, not the one built in this
           # deploy: a same-run prerelease build is not a staged package.
           policy=hub/.github/admission.py

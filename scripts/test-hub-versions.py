@@ -62,6 +62,19 @@ class Publication(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'regressed'):
             self.check(old, old, candidate, candidate)
 
+    def test_nihil_reset(self):
+        def item(version, **meta):
+            return dict(id='nihil', kind='family', version=version, sha256='a'*64, **meta)
+        old = item('4.9.6')
+        new = item('1.4.0', versionEpoch=1, minInir='3.2.1')
+        mod['compare']({'nihil':old}, {'nihil':new}, 'prerelease')
+        mod['compare']({'nihil':new}, {'nihil':item('1.4.1', versionEpoch=1, minInir='3.2.1')}, 'stable')
+        with self.assertRaisesRegex(ValueError, 'regressed'):
+            mod['compare']({'nihil':new}, {'nihil':old}, 'stable')
+        for invalid in (dict(new,id='iris'), dict(new,minInir='3.2.0'), dict(new,version='1.3.0'), dict(new,versionEpoch=2)):
+            with self.assertRaises(ValueError):
+                mod['release_key'](invalid)
+
     def test_changed_catalogue_checksum(self):
         old = self.index('old')
         candidate = self.index('candidate', '1.0.1')

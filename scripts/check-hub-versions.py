@@ -15,6 +15,18 @@ def version(value):
     return tuple(map(int, value.split('.')))
 
 
+def release_key(item):
+    epoch = item.get('versionEpoch', 0)
+    v = version(item['version'])
+    if type(epoch) is not int or epoch not in (0, 1) or ('versionEpoch' in item and epoch != 1):
+        raise ValueError('invalid version epoch')
+    if epoch and (item['id'] != 'nihil' or item['kind'] != 'family'
+                  or not (1, 4, 0) <= v < (2, 0, 0)
+                  or version(item.get('minInir')) < (3, 2, 1)):
+        raise ValueError('invalid NiHiL version migration')
+    return (epoch, v)
+
+
 def catalogue(path):
     data = json.loads(Path(path).read_text())
     if data.get('schema') != 1 or not isinstance(data.get('items'), list):
@@ -22,7 +34,7 @@ def catalogue(path):
     items = {}
     for item in data['items']:
         key = item['id']
-        version(item['version'])
+        release_key(item)
         if key in items or not re.fullmatch(r'[a-f0-9]{64}', item['sha256']):
             raise ValueError(f'{path}: invalid identity or checksum for {key}')
         items[key] = item
@@ -73,7 +85,7 @@ def reuse_published(old_paths, new_paths):
 
 def identity(item):
     # Listing text and statistics can change without reinstalling; code and its declared reach cannot.
-    return (item['kind'], item['sha256'], item.get('provides', ''), item.get('url', ''),
+    return (item['kind'], item.get('versionEpoch', 0), item.get('minInir', '') if item.get('versionEpoch') else '', item['sha256'], item.get('provides', ''), item.get('url', ''),
             *(tuple(sorted(set(item.get(key) or []))) for key in ('permissions', 'hosts', 'requires')))
 
 
@@ -82,7 +94,7 @@ def compare(old, new, channel):
         a, b = old[key], new[key]
         if a['kind'] != b['kind']:
             raise ValueError(f'{channel}: {key} changed kind')
-        if version(b['version']) < version(a['version']):
+        if release_key(b) < release_key(a):
             raise ValueError(f'{channel}: {key} regressed from {a["version"]} to {b["version"]}')
         if a['version'] == b['version'] and identity(a) != identity(b):
             raise ValueError(f'{channel}: {key} {a["version"]} is already published with different package or reach')
