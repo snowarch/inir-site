@@ -104,11 +104,25 @@ jobs:
           git -C hub fetch -q origin prerelease
           git -C hub checkout -q ${{ needs.moved.outputs.prerelease || 'FETCH_HEAD' }}
           base=$(git ls-remote https://github.com/snowarch/iNiR refs/heads/prerelease | cut -f1)
-          if ! (cd hub && inir hub build --out "$GITHUB_WORKSPACE/hub-out/prerelease" --base "${base:?}"); then
-            echo "::error::hub prerelease does not build; inir.space/hub/prerelease stays as published"
+          # Inspect the source manifest too: an older CLI can silently omit the epoch
+          # from its generated index. Hold that channel until its base can migrate it.
+          minimum=$(jq -r 'select(.versionEpoch == 1) | .minInir' hub/families/nihil/hub.json)
+          ready=true
+          if [ -n "$minimum" ]; then
+            raw="https://raw.githubusercontent.com/snowarch/iNiR/${base:?}"
+            version=$(curl -fsSL --max-time 15 "$raw/VERSION")
+            cli=$(curl -fsSL --max-time 15 "$raw/sdata/prebuilt.json" | jq -er '.cli.version')
+            if [ "$(printf '%s\n%s\n' "$minimum" "$version" | sort -V | head -1)" != "$minimum" ] ||
+               [ "$(printf '%s\n%s\n' 0.2.24 "$cli" | sort -V | head -1)" != 0.2.24 ]; then
+              ready=false
+            fi
+          fi
+          if ! $ready || ! (cd hub && inir hub build --out "$GITHUB_WORKSPACE/hub-out/prerelease" --base "${base:?}"); then
+            echo "::warning::Hub prerelease is not ready; retain the verified published snapshot"
             rm -rf hub-out/prerelease
-            { git init -q old && git -C old fetch -q --depth 1 https://github.com/${{ github.repository }} gh-pages &&
-              git -C old archive FETCH_HEAD hub/prerelease | tar -x --strip-components=1 -C hub-out; } || true
+          elif [ -n "$minimum" ] && ! jq -e 'any(.items[]; .id == "nihil" and .versionEpoch == 1)' hub-out/prerelease/index.json >/dev/null; then
+            echo "::warning::Catalogue builder does not support the NiHiL epoch yet; retain prerelease"
+            rm -rf hub-out/prerelease
           fi
           if [ -f hub/.github/admission.py ]; then
             cp hub/.github/admission.py "$RUNNER_TEMP/hub-admission.py"
@@ -121,6 +135,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/previous-hub"
           echo "HUB_PUBLICATION_BASE=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
           git archive FETCH_HEAD hub | tar -x -C "$RUNNER_TEMP/previous-hub"
+          if [ ! -f hub-out/prerelease/index.json ]; then
+            rm -rf hub-out/prerelease
+            cp -a "$RUNNER_TEMP/previous-hub/hub/prerelease" hub-out/prerelease
+          fi
           python3 scripts/check-hub-versions.py "$RUNNER_TEMP/previous-hub/hub/index.json" \
             "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json hub-out/prerelease/index.json
           # A reset must not become visible before the base can order it.
