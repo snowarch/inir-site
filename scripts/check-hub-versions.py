@@ -114,10 +114,35 @@ def check(old_main, old_pre, new_main, new_pre):
                 raise ValueError(f'{key} {item["version"]}: {previous[1]} and {channel} differ')
 
 
+def retain_stable(previous, candidate):
+    """Keep the complete served stable snapshot without touching the candidate prerelease."""
+    previous, candidate = Path(previous), Path(candidate)
+    catalogue(previous / 'index.json')
+    catalogue(candidate / 'prerelease/index.json')
+    for path in candidate.iterdir():
+        if path.name == 'prerelease':
+            continue
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+    for path in previous.iterdir():
+        if path.name in ('prerelease', 'index.html'):
+            continue
+        target = candidate / path.name
+        if path.is_dir():
+            shutil.copytree(path, target)
+        else:
+            shutil.copyfile(path, target)
+
+
 if __name__ == '__main__':
     try:
+        if len(sys.argv) == 4 and sys.argv[1] == '--retain-stable':
+            retain_stable(*sys.argv[2:])
+            sys.exit(0)
         if len(sys.argv) != 5:
-            raise ValueError('usage: check-hub-versions.py OLD_MAIN OLD_PRE NEW_MAIN NEW_PRE')
+            raise ValueError('usage: check-hub-versions.py OLD_MAIN OLD_PRE NEW_MAIN NEW_PRE or --retain-stable OLD_HUB NEW_HUB')
         old_paths, new_paths = sys.argv[1:3], sys.argv[3:5]
         reuse_published(old_paths, new_paths)
         check(*(catalogue(p) for p in sys.argv[1:]))

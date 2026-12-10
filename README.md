@@ -44,7 +44,9 @@ GitHub Pages serves the `gh-pages` branch. Pushing to `main` builds the site and
 minutes it also looks at its sources (iNiR's docs and version, the hub) and builds when one moved, and once a day
 anyway, so doc and hub changes show up without touching this repository. Pull requests build as a check.
 
-`npm run deploy` does the same from your machine.
+`npm run deploy` requests the same GitHub Actions workflow from a clean checkout of the published `main` revision
+(with `gh` authenticated). A stable candidate waiting for prerelease admission stays unpublished while the last
+verified stable catalogue and its docs remain available; a valid prerelease and updated base docs can still deploy.
 
 ## License
 

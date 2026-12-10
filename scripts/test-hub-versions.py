@@ -82,6 +82,29 @@ class Publication(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checksum'):
             self.check(old, old, candidate, candidate)
 
+    def test_hold_stable_preserves_prerelease_and_served_assets(self):
+        old = self.index('old')
+        old_pre = self.index('old/prerelease')
+        candidate = self.index('candidate', '1.0.2', b'not staged')
+        pre = self.index('candidate/prerelease', '1.0.1', b'for testing')
+        for index, label in ((old, 'served'), (candidate, 'unapproved')):
+            for folder in ('previews', 'schema'):
+                directory = index.parent / folder
+                directory.mkdir()
+                (directory / label).write_text(label)
+        (old.parent / 'index.html').write_text('old generated page')
+        before = {p.relative_to(pre.parent): p.read_bytes() for p in pre.parent.rglob('*') if p.is_file()}
+        mod['retain_stable'](old.parent, candidate.parent)
+        self.assertEqual(candidate.read_bytes(), old.read_bytes())
+        self.assertFalse((candidate.parent / 'index.html').exists())
+        self.assertFalse((candidate.parent / 'packages/clock-1.0.2.tar.gz').exists())
+        self.assertEqual((candidate.parent / 'packages/clock-1.0.0.tar.gz').read_bytes(),
+                         (old.parent / 'packages/clock-1.0.0.tar.gz').read_bytes())
+        for folder in ('previews', 'schema'):
+            self.assertEqual([p.name for p in (candidate.parent / folder).iterdir()], ['served'])
+        self.assertEqual(before, {p.relative_to(pre.parent): p.read_bytes() for p in pre.parent.rglob('*') if p.is_file()})
+        self.check(old, old_pre, candidate, pre)
+
 
 if __name__ == '__main__':
     unittest.main()

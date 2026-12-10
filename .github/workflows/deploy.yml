@@ -120,7 +120,7 @@ jobs:
           python3 -B scripts/test-hub-versions.py
           mkdir -p "$RUNNER_TEMP/previous-hub"
           echo "HUB_PUBLICATION_BASE=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
-          git archive FETCH_HEAD hub/index.json hub/packages hub/prerelease/index.json hub/prerelease/packages | tar -x -C "$RUNNER_TEMP/previous-hub"
+          git archive FETCH_HEAD hub | tar -x -C "$RUNNER_TEMP/previous-hub"
           python3 scripts/check-hub-versions.py "$RUNNER_TEMP/previous-hub/hub/index.json" \
             "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json hub-out/prerelease/index.json
           # A reset must not become visible before the base can order it.
@@ -148,17 +148,30 @@ jobs:
           # deploy: a same-run prerelease build is not a staged package.
           policy=hub/.github/admission.py
           [ -f "$policy" ] || policy="$RUNNER_TEMP/hub-admission.py"
+          stable_ready=true
           if [ -f "$policy" ]; then
             python3 "$policy" staging "$RUNNER_TEMP/previous-hub/hub/index.json" \
-              "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json
+              "$RUNNER_TEMP/previous-hub/hub/prerelease/index.json" hub-out/index.json || stable_ready=false
           else
             identity() {
               jq -cS '[.items[] | {id,kind,version,sha256,provides,url,minInir,permissions,hosts,requires,authors}] | sort_by(.id)' "$1"
             }
             if ! cmp -s <(identity "$RUNNER_TEMP/previous-hub/hub/index.json") <(identity hub-out/index.json); then
-              echo "::error::Stable catalogue changed before the Hub admission policy was available"
-              exit 1
+              echo "::warning::Stable catalogue changed before the Hub admission policy was available"
+              stable_ready=false
             fi
+          fi
+          # A stable candidate waiting for admission must not prevent a valid
+          # prerelease from becoming available for testing. Never serve the
+          # rejected candidate, including its packages, previews and docs.
+          if ! $stable_ready; then
+            echo "::warning::Stable Hub held at its last verified publication; prerelease and base docs can still deploy"
+            previous="$RUNNER_TEMP/previous-hub/hub"
+            python3 scripts/check-hub-versions.py --retain-stable "$previous" hub-out
+            published=$(jq -er '.commit | select(test("^[0-9a-f]{40}$"))' "$previous/index.json")
+            git -C hub checkout --quiet --detach "$published"
+            python3 scripts/check-hub-versions.py "$previous/index.json" \
+              "$previous/prerelease/index.json" hub-out/index.json hub-out/prerelease/index.json
           fi
       - uses: actions/setup-node@v4
         with:
