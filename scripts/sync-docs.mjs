@@ -60,11 +60,13 @@ const known = new Set(folders.flatMap((folder) => folder.files.map((file) => bas
 const route = (name, hash = '') => `${base}docs/${slugOf(name) ? slugOf(name) + '/' : ''}${hash}`;
 const link = (name) => `/docs/${slugOf(name) ? slugOf(name) + '/' : ''}`;
 
-function relink(text, id) {
+function relink(text, id, rootMedia) {
 	return text
 		.replace(/\]\(([A-Za-z0-9_]+)(\.md)?(#[^)]*)?\)/g, (match, name, _ext, hash) =>
 			known.has(name) ? `](${route(name, hash ?? '')})` : match)
-		.replace(/(\]\(|src=")(?:\.\/)?(images|assets|shots)\//g, `$1${base}docs-media/${id}/$2/`);
+		.replace(/(\]\(|src=")(?:\.\/)?(images|assets|shots)\//g, `$1${base}docs-media/${id}/$2/`)
+		.replace(/(\]\(|src=")(?:\.\/)?([^/\s)"?#]+)(?=[\s)"?#])/g, (match, prefix, name) =>
+			rootMedia.has(name) ? `${prefix}${base}docs-media/${id}/${name}` : match);
 }
 
 rmSync(pages, { recursive: true, force: true });
@@ -72,6 +74,15 @@ mkdirSync(pages, { recursive: true });
 rmSync(media, { recursive: true, force: true });
 const shots = {};
 for (const folder of folders) {
+	// Contributor docs can keep media beside the page rather than in a subdirectory.
+	const rootMedia = new Set(readdirSync(folder.dir, { withFileTypes: true })
+		.filter((entry) => entry.isFile() && /\.(?:png|jpe?g|webp|gif|svg|avif|mp4|webm|mov|ogg)$/i.test(entry.name))
+		.map((entry) => entry.name));
+	if (rootMedia.size) {
+		const out = join(media, folder.id);
+		mkdirSync(out, { recursive: true });
+		for (const name of rootMedia) cpSync(join(folder.dir, name), join(out, name));
+	}
 	for (const file of folder.files) {
 		const name = basename(file, '.md');
 		const raw = read(join(folder.dir, file)).replace(/\r\n/g, '\n');
@@ -79,7 +90,7 @@ for (const folder of folders) {
 		const title = heading ? heading[1].trim() : name.replace(/_/g, ' ');
 		const body = heading ? raw.replace(heading[0], '').replace(/^\s*\n/, '') : raw;
 		const front = ['---', `title: ${JSON.stringify(title)}`, `editUrl: ${JSON.stringify(virtual.get(join(folder.dir, file))?.edit ?? folder.edit + file)}`, '---', ''];
-		writeFileSync(join(pages, `${slugOf(name) || 'index'}.md`), front.join('\n') + relink(body, folder.id));
+		writeFileSync(join(pages, `${slugOf(name) || 'index'}.md`), front.join('\n') + relink(body, folder.id, rootMedia));
 	}
 	// A page's pictures, linked as images/, assets/ or shots/ beside it; shots/ without its shots.json is plain pictures.
 	for (const kind of ['images', 'assets', 'shots']) {
