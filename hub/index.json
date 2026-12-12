@@ -1,0 +1,2255 @@
+{
+  "blocked": [],
+  "commit": "71212dbceded6525e54ba1fe66fede80228823a8",
+  "generated": "2026-12-12T08:47:34+00:00",
+  "home": "https://github.com/snowarch/inir-hub",
+  "items": [
+    {
+      "added": "2026-11-21",
+      "authors": [
+        "kaz-py"
+      ],
+      "changes": [
+        {
+          "version": "1.0.2",
+          "notes": [
+            "The Mod+P keybind in its page opens the card again: from niri, inir-cli 0.2.22 never reached it, so it goes through inir's launcher"
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "notes": [
+            "The keybind in its page now has repeat=false, so a held key no longer opens and closes the card over and over"
+          ]
+        }
+      ],
+      "description": "A small card like the one a projector key opens: PC screen only, Duplicate, Extend or Second screen only. It finds your displays by itself, marks the mode in use, and lets you choose the second screen when several are plugged in. Switching uses niri msg output on and off; Duplicate starts wl-mirror on the second screen. Changes last until niri restarts and your niri config is never written. Needs niri; Duplicate needs wl-mirror.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/display-projection-1.0.2.tar.gz",
+      "downloads": 1488,
+      "families": [],
+      "icon": "desktop_windows",
+      "id": "display-projection",
+      "installs": 624,
+      "kind": "component",
+      "license": "GPL-3.0-or-later",
+      "minInir": "3.1.1",
+      "name": "Display Projection",
+      "package": "packages/display-projection-1.0.2.tar.gz",
+      "path": "components/display-projection",
+      "permissions": [
+        "process"
+      ],
+      "preview": "previews/display-projection.webp",
+      "provides": "modules/display-projection",
+      "reactions": {
+        "🔥": 3,
+        "🫃": 1
+      },
+      "sha256": "6a3d8d96be5dd9bfba214d5a85ceffd7cb4f98bb03cbe1b9c8e4213bb30b9209",
+      "size": 30526,
+      "summary": "Pick how a second screen is used: this one only, duplicate, extend or the second",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "display",
+        "monitor",
+        "projector",
+        "mirror",
+        "wl-mirror",
+        "niri"
+      ],
+      "updated": "2026-12-07",
+      "version": "1.0.2",
+      "votesDown": 0,
+      "votesUp": 7
+    },
+    {
+      "added": "2026-11-02",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [
+        {
+          "version": "1.2.0",
+          "notes": [
+            "A fastfetch config of your own is never replaced: iNiR's look waits until you turn it on in its Hub page",
+            "One switch in its Hub page turns iNiR's look off and puts your own config back; removing the plugin does too"
+          ]
+        },
+        {
+          "version": "1.1.1",
+          "notes": [
+            "A new preview, made from a clean desktop"
+          ]
+        }
+      ],
+      "description": "No logo, eleven lines, the accent from your wallpaper on every theme change. A config of your own is never replaced: one switch in its page here turns iNiR's look on or off and gives yours back, and its chips pick what it shows.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/fastfetch-1.2.0.tar.gz",
+      "downloads": 2406,
+      "families": [],
+      "icon": "terminal",
+      "id": "fastfetch",
+      "installs": 1541,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "Fastfetch",
+      "package": "packages/fastfetch-1.2.0.tar.gz",
+      "path": "components/fastfetch",
+      "permissions": [
+        "process",
+        "files"
+      ],
+      "preview": "previews/fastfetch.webp",
+      "provides": "modules/fastfetch",
+      "reactions": {
+        "❤️": 3
+      },
+      "sha256": "fb81df2741afabb0b48c10c815441585e6921d4d70011e88ee1b506ef185e19d",
+      "size": 4293,
+      "summary": "A quiet fastfetch in your iNiR colours; one switch turns it on or off",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "terminal",
+        "fastfetch",
+        "colours"
+      ],
+      "updated": "2026-11-10",
+      "version": "1.2.0",
+      "votesDown": 1,
+      "votesUp": 9
+    },
+    {
+      "added": "2026-11-29",
+      "authors": [
+        "Neim87"
+      ],
+      "changes": [
+        {
+          "version": "1.0.1",
+          "notes": [
+            "Works in iNiR Files: the wheel copies its selection like it does in Nautilus"
+          ]
+        }
+      ],
+      "description": "",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/image-wheel-1.0.1.tar.gz",
+      "downloads": 584,
+      "families": [],
+      "icon": "image",
+      "id": "image-wheel",
+      "installs": 225,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "3.1.1",
+      "name": "Image Wheel",
+      "package": "packages/image-wheel-1.0.1.tar.gz",
+      "path": "components/image-wheel",
+      "permissions": [
+        "process",
+        "files"
+      ],
+      "preview": "previews/image-wheel.webp",
+      "provides": "modules/image-wheel",
+      "sha256": "c01dd32be946ad071b3b0988d3fc9ac4e3135e5e6a3a66921d1205df992fa98d",
+      "size": 6937,
+      "summary": "Convert selected images to PNG, JPG, WebP or AVIF from a wheel",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "images",
+        "convert",
+        "files",
+        "webp"
+      ],
+      "updated": "2026-11-30",
+      "version": "1.0.1",
+      "votesDown": 0,
+      "votesUp": 0
+    },
+    {
+      "added": "2026-12-09",
+      "authors": [
+        "LATAR-web"
+      ],
+      "changes": [
+        {
+          "version": "1.0.2",
+          "notes": [
+            "Republish so a fresh install replaces copies left without Panel.qml; no QML changes"
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "notes": [
+            "Harden iRiS and NiHiL family views with safe token fallbacks and automatic CardSurfaceView fallback for older iNiR releases"
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "notes": [
+            "6 full views: Year, Month, Week, Day, Agenda, and unified Tasks (Local, Google Tasks, Microsoft To Do)",
+            "Multi-account Google Calendar & Tasks + Microsoft Outlook/To Do via 1-click GOA or OAuth2 + PKCE",
+            "Collapsible per-email calendar & task groups with one-click group visibility toggle",
+            "Drag-to-create events, 12 Google colors, attendee invites, per-event timezones, CalDAV, ICS and desktop alerts",
+            "Media-corner style window and overlay modes across NiHiL, iRiS, Material and Waffle"
+          ]
+        }
+      ],
+      "description": "Full calendar and tasks app for iNiR with Year, Month, Week, Day, Agenda and Tasks views, multi-account Google Calendar & Tasks, Microsoft Outlook & To Do, CalDAV, ICS feeds, drag-to-create events, background desktop reminders, and native theming for NiHiL, iRiS, Material and Waffle.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/inircalendar-1.0.2.tar.gz",
+      "downloads": 46,
+      "families": [
+        "iris",
+        "material",
+        "waffle",
+        "nihil"
+      ],
+      "hosts": [
+        "accounts.google.com",
+        "calendar.google.com",
+        "console.cloud.google.com",
+        "graph.microsoft.com",
+        "login.microsoftonline.com",
+        "oauth2.googleapis.com",
+        "portal.azure.com",
+        "tasks.googleapis.com",
+        "www.googleapis.com"
+      ],
+      "icon": "calendar_month",
+      "id": "inircalendar",
+      "installs": 17,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "iNiRCalendar",
+      "package": "packages/inircalendar-1.0.2.tar.gz",
+      "path": "components/inircalendar",
+      "permissions": [
+        "process",
+        "network",
+        "files"
+      ],
+      "preview": "previews/inircalendar.webp",
+      "provides": "modules/inircalendar",
+      "reactions": {
+        "😛": 1
+      },
+      "sha256": "30a57bd9dbe18ec563029e19a0de9737fb0d4253153ff03ce7933f2f8b67e731",
+      "size": 118022,
+      "summary": "GNOME Calendar-style app with multi-account Google, Outlook, CalDAV & Tasks",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "calendar",
+        "tasks",
+        "google",
+        "outlook",
+        "caldav",
+        "productivity"
+      ],
+      "updated": "2026-12-10",
+      "version": "1.0.2",
+      "votesDown": 0,
+      "votesUp": 1
+    },
+    {
+      "added": "2026-11-13",
+      "authors": [
+        "yukazakiri"
+      ],
+      "changes": [
+        {
+          "version": "1.3.0",
+          "notes": [
+            "The panel keeps a list of cameras down its side; picking one shows it large, on its own",
+            "Single and Grid switch between the one camera and all of them, and the grid takes as many columns as the room allows",
+            "Arrow keys walk the list while a camera is in front of you"
+          ]
+        },
+        {
+          "version": "1.2.1",
+          "notes": [
+            "The feature list says what the panel does: add one camera, or scan an NVR's channels"
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "notes": [
+            "Add a whole NVR at once: give it the address and the login, scan its channels, keep the ones that answer"
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "notes": [
+            "The panel answers other items: the camera list, and a request to keep the frames running while they are shown"
+          ]
+        }
+      ],
+      "description": "View and manage IP cameras from a panel: a grid, one enlarged, a wall, add and edit forms with NVR scan and discovery, ffprobe connection tests, and cameras pinned to the desktop as their own windows.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/inircam-1.3.1.tar.gz",
+      "downloads": 2738,
+      "families": [
+        "material"
+      ],
+      "icon": "videocam",
+      "id": "inircam",
+      "installs": 898,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "3.1.0",
+      "name": "InirCam",
+      "package": "packages/inircam-1.3.1.tar.gz",
+      "path": "components/inircam",
+      "permissions": [
+        "process",
+        "network",
+        "files"
+      ],
+      "preview": "previews/inircam.webp",
+      "provides": "modules/inircam",
+      "sha256": "482f2749581255c32df5f9c1686810012bc5f58fe42182873815678e96ee20c6",
+      "size": 23874,
+      "summary": "Live camera panel: a list of cameras, one large, all at once, and pins",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "camera",
+        "video",
+        "rtsp",
+        "surveillance"
+      ],
+      "updated": "2026-12-05",
+      "version": "1.3.1",
+      "votesDown": 0,
+      "votesUp": 6
+    },
+    {
+      "added": "2026-11-15",
+      "authors": [
+        "LATAR-web"
+      ],
+      "changes": [
+        {
+          "version": "2.0.2",
+          "notes": [
+            "Keep NiHiL native glass and compositor blur active in FloatingWindow mode",
+            "Guard iRiS token lookup in ConnectStyle during family switches"
+          ]
+        },
+        {
+          "version": "2.0.1",
+          "notes": [
+            "Fix duplicate clipboard send when using the Clipboard quick action (use --send-clipboard with --share-text fallback only on failure)"
+          ]
+        },
+        {
+          "version": "2.0.0",
+          "notes": [
+            "Native NiHiL family support with NGlass, compositor blur, NFold motion, and Geist typography",
+            "Embedded 60 FPS live phone mirror in panel with touch/swipe/scroll, remote keyboard, and floating pop-out",
+            "Modular customization: per-button 25/50/75/100% sizing, reordering, hide/show modules, and 2+2+4+4 default layout",
+            "Rich MediaCard with seek bar, volume slider, mute, player switcher, and scrcpy audio toggle",
+            "Full KDE Connect features: inline notification replies, SMS, incoming call banner, and fast direct D-Bus probe",
+            "Decouple Panel/ConnectStyle from iRiS via FamilyStyle, add NiHiL dock pin in choices.sh, and fix adb_qr_service.py"
+          ]
+        },
+        {
+          "version": "1.0.3",
+          "notes": [
+            "Fix dark and light mode contrast in Material and Waffle panel families",
+            "Add family-aware ConnectStyle bridge and adaptive controls while preserving native iRiS styling"
+          ]
+        },
+        {
+          "version": "1.0.2",
+          "notes": [
+            "Pin mode: keep overlay panel open while using other apps",
+            "Theme colors: cards and buttons adapt to shell theme and washi plates",
+            "Radius: quick action buttons inherit shell corner rounding"
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "notes": [
+            "Fix localization: UI texts now translate with shell language"
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "notes": [
+            "Initial release: live ADB & KDE Connect controls, wireless QR pairing, screen mirror, and morphing layout"
+          ]
+        }
+      ],
+      "description": "Manage your Android device from iNiR: live ADB & KDE Connect telemetry (battery, network, signal), wireless pairing, screen mirroring via scrcpy, screenshots, screen recording, wake/unlock, find phone, and file browsing.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/inirconnect-2.0.2.tar.gz",
+      "downloads": 2403,
+      "families": [
+        "iris",
+        "material",
+        "waffle",
+        "nihil"
+      ],
+      "icon": "smartphone",
+      "id": "inirconnect",
+      "installs": 844,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "iNiRConnect",
+      "package": "packages/inirconnect-2.0.2.tar.gz",
+      "path": "components/inirconnect",
+      "permissions": [
+        "process",
+        "files"
+      ],
+      "preview": "previews/inirconnect.webp",
+      "provides": "modules/inirconnect",
+      "reactions": {
+        "🔥": 2
+      },
+      "sha256": "1523dfacd01eac1a203d386ba9e6531275c40d524895a7dd551d78f5175b5940",
+      "size": 122762,
+      "summary": "Phone status, wireless pairing, KDE Connect actions and live ADB/scrcpy control",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "android",
+        "phone",
+        "scrcpy",
+        "adb",
+        "kdeconnect",
+        "companion"
+      ],
+      "updated": "2026-12-07",
+      "version": "2.0.2",
+      "votesDown": 2,
+      "votesUp": 11
+    },
+    {
+      "added": "2026-12-06",
+      "authors": [
+        "LATAR-web"
+      ],
+      "changes": [
+        {
+          "version": "1.0.0",
+          "notes": [
+            "Initial release: native CUPS/IPP printer manager and SANE scanner dashboard for iNiR",
+            "Multi-brand driver advisor, live USB/network auto-watch, PolicyKit admin, and CUPS printer pools",
+            "Drag-and-drop multi-file printing, saved print presets, clipboard print, and minimal iNiR test PDF",
+            "SANE scanner with 75 DPI preview, multi-page PDF, optional Tesseract OCR, and auto-failover",
+            "Real IPP/SNMP ink and page counters, RFC 8011/SNMP hardware alerts, and optional floating pill",
+            "Native 4-family support (NiHiL, iRiS, Material ii, Waffle) with English and Spanish translations"
+          ]
+        }
+      ],
+      "description": "Manage local and network CUPS printers from iNiR: live IPP status and ink levels, print queue control, PPD options, USB/mDNS printer discovery via cups-pk-helper, test pages, file printing, and quick SANE scanner access.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/inirprint-1.0.1.tar.gz",
+      "downloads": 54,
+      "families": [
+        "iris",
+        "material",
+        "waffle",
+        "nihil"
+      ],
+      "icon": "print",
+      "id": "inirprint",
+      "installs": 32,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "iNiRPrint",
+      "package": "packages/inirprint-1.0.1.tar.gz",
+      "path": "components/inirprint",
+      "permissions": [
+        "process",
+        "files"
+      ],
+      "preview": "previews/inirprint.webp",
+      "provides": "modules/inirprint",
+      "reactions": {
+        "😳": 1,
+        "🤯": 1
+      },
+      "sha256": "4de7f53f85970ca89a33336f910eea56c4dba9631d58e822d95539a07232f8ff",
+      "size": 105893,
+      "summary": "CUPS printers, live queues, ink levels, driver setup and quick scan",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "printers",
+        "cups",
+        "ipp",
+        "scanner",
+        "hardware"
+      ],
+      "updated": "2026-12-07",
+      "version": "1.0.1",
+      "votesDown": 0,
+      "votesUp": 2
+    },
+    {
+      "added": "2026-11-23",
+      "authors": [
+        "lukatedev"
+      ],
+      "changes": [
+        {
+          "version": "1.0.0",
+          "notes": [
+            "Initial release: rich Markdown editor, folders, search, pins, trash, and settings for the notes location."
+          ]
+        }
+      ],
+      "description": "Write notes in a rich editor that saves plain Markdown files in a folder you can open anywhere. Folders, search, pins, a trash that empties itself, and per-note font and size. Native Material, iRiS and Waffle styling.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/inknotes-1.0.0.tar.gz",
+      "downloads": 1248,
+      "families": [],
+      "icon": "ink_pen",
+      "id": "inknotes",
+      "installs": 509,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "Ink Notes",
+      "package": "packages/inknotes-1.0.0.tar.gz",
+      "path": "components/inknotes",
+      "permissions": [
+        "process",
+        "files"
+      ],
+      "preview": "previews/inknotes.webp",
+      "provides": "modules/inknotes",
+      "sha256": "95301fe7b109f920f8b38c5673436429b48f1d4578ab816e582fd5ded103d17c",
+      "size": 30686,
+      "summary": "Markdown notes in plain files, with folders and a trash",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "notes",
+        "markdown",
+        "editor"
+      ],
+      "updated": "2026-11-23",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 2
+    },
+    {
+      "added": "2026-11-13",
+      "authors": [
+        "lukatedev"
+      ],
+      "changes": [
+        {
+          "version": "1.4.0",
+          "notes": [
+            "Three styles based on iRiS Settings, Classic, Folio and Prism, chosen at the top, in Sources or in Community Hub",
+            "Classic and Folio share Settings' home: the trending card with its strip, Every day tiles, Yours and the Library rows",
+            "A new icon, in the app launcher and in the Corner"
+          ]
+        },
+        {
+          "version": "1.3.0",
+          "notes": [
+            "Normal and Prism share every feature: the rail with Yours and what plays, the home hero and deck, the mini player",
+            "Prism follows iRiS Settings: grouped places, back and forward, eyebrow titles, cards and pills",
+            "Seek, pause and stop mpv from the Corner and by IPC",
+            "Watch in one step, with subtitles preselected in a menu",
+            "Shelves show loading and failure; title actions work when the full page does not load",
+            "Fixes: lost progress, local host filter, stalled Watch after a sign-in, hidden pages asking again"
+          ]
+        },
+        {
+          "version": "1.2.1",
+          "notes": [
+            "Watch history, upcoming episodes and seen marks",
+            "Saved filters, audio and subtitle tracks, and a clear note when a catalogue limits requests"
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "notes": [
+            "Choose Normal or Prism presentation in Community Hub"
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "notes": [
+            "Add user-managed sources and optional subtitles"
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "notes": [
+            "Refresh the Hub preview and require iNiR 3.1.1"
+          ]
+        }
+      ],
+      "description": "",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/media-corner-1.4.0.tar.gz",
+      "downloads": 3395,
+      "families": [
+        "iris"
+      ],
+      "hosts": [
+        "anilist.co",
+        "api.opensubtitles.com",
+        "cinemeta-catalogs.strem.io",
+        "graphql.anilist.co",
+        "images.metahub.space",
+        "kitsu.app",
+        "live.metahub.space",
+        "m.media-amazon.com",
+        "s4.anilist.co",
+        "v3-cinemeta.strem.io",
+        "vip-api.opensubtitles.com",
+        "www.imdb.com",
+        "www.youtube.com"
+      ],
+      "icon": "movie",
+      "id": "media-corner",
+      "installs": 1088,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "3.1.1",
+      "name": "Media Corner",
+      "package": "packages/media-corner-1.4.0.tar.gz",
+      "path": "components/media-corner",
+      "permissions": [
+        "process",
+        "network",
+        "files"
+      ],
+      "preview": "previews/media-corner.webp",
+      "provides": "modules/media-corner",
+      "reactions": {
+        "🔥": 2
+      },
+      "sha256": "d1a2c962530fab1ed97c90d6017ab9bffaeae51b31492530d45fbc2828e78f5c",
+      "size": 152599,
+      "summary": "Browse anime, films and series, and watch them from sources you add",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "anime",
+        "movies",
+        "series",
+        "anilist",
+        "catalog"
+      ],
+      "updated": "2026-11-16",
+      "version": "1.4.0",
+      "votesDown": 3,
+      "votesUp": 6
+    },
+    {
+      "added": "2026-11-24",
+      "authors": [
+        "lukatedev"
+      ],
+      "changes": [
+        {
+          "version": "1.0.0",
+          "notes": [
+            "Initial release: save looks by group, apply with or without wallpaper, preview, update, undo."
+          ]
+        }
+      ],
+      "description": "Save the look of your desktop (shell family, bar, theme, typography, icons, wallpaper, dock, surfaces, panels) as named presets in folders, and apply one with a click. Preview what an apply would change, update a preset from the current look, and undo the last apply. Presets are plain files in a folder you can back up or share. Native Material, iRiS and Waffle styling.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/presets-1.0.1.tar.gz",
+      "downloads": 1242,
+      "families": [],
+      "icon": "palette",
+      "id": "presets",
+      "installs": 502,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "Presets",
+      "package": "packages/presets-1.0.1.tar.gz",
+      "path": "components/presets",
+      "permissions": [
+        "process",
+        "files"
+      ],
+      "preview": "previews/presets.webp",
+      "provides": "modules/presets",
+      "sha256": "16165c7efcf0b82e64edd79f0374f88aee2fc8a24f97c8ceda45e03829c707b6",
+      "size": 26702,
+      "summary": "Save desktop looks as presets and apply them again",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "presets",
+        "look",
+        "theme",
+        "wallpaper"
+      ],
+      "updated": "2026-12-05",
+      "version": "1.0.1",
+      "votesDown": 0,
+      "votesUp": 2
+    },
+    {
+      "added": "2026-11-21",
+      "authors": [
+        "Imperiumjervi"
+      ],
+      "changes": [
+        {
+          "version": "1.6.0",
+          "notes": [
+            "Album cover colour mode adapts the theme to the playing track cover with WCAG contrast checks and iNiR fallback",
+            "Added wide and mini layouts, Repeat/Random/Consume/Single status indicators and modal backdrop dimming",
+            "Added cava colour: inir (reads ~/.config/cava/config), pane border styles and row selection styles"
+          ]
+        },
+        {
+          "version": "1.5.2",
+          "notes": [
+            "The rainbow cava colour is finer: eleven steps from red through yellow, green and blue to purple"
+          ]
+        },
+        {
+          "version": "1.5.1",
+          "notes": [
+            "A switch to turn the iNiR theme off, a pacman progress bar, a rainbow cava colour and README notes for a first run"
+          ]
+        },
+        {
+          "version": "1.5.0",
+          "notes": [
+            "A new preview, and the README says what to expect from yt-dlp: regular YouTube links only, no lyrics"
+          ]
+        },
+        {
+          "version": "1.4.2",
+          "notes": [
+            "The song time moves to the top edge of the progress bar and the song info shows how long the queue is"
+          ]
+        },
+        {
+          "version": "1.4.1",
+          "notes": [
+            "A Song notifications switch on its Hub page saves your choice for a hook script of yours (see the README)"
+          ]
+        },
+        {
+          "version": "1.4.0",
+          "notes": [
+            "Progress bar choices (line, dots, rounded) and a tree-like look for Directories, both optional on its Hub page"
+          ]
+        },
+        {
+          "version": "1.3.5",
+          "notes": [
+            "Progress bar choices (line, dots, rounded) and a tree-like look for Directories, both optional on its Hub page"
+          ]
+        }
+      ],
+      "description": "A theme for the rmpc music player that follows your iNiR palette or adapts live to the playing album cover. It brings four layouts with album art, song info, synced lyrics, playback indicators, progress bar and a cava visualiser.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/rmpc-1.6.0.tar.gz",
+      "downloads": 1591,
+      "families": [],
+      "icon": "music_note",
+      "id": "rmpc",
+      "installs": 597,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "Rmpc",
+      "package": "packages/rmpc-1.6.0.tar.gz",
+      "path": "components/rmpc",
+      "permissions": [
+        "process",
+        "files"
+      ],
+      "preview": "previews/rmpc.webp",
+      "provides": "modules/rmpc",
+      "reactions": {
+        "🤯": 1
+      },
+      "sha256": "ec5b77e0b8e9a373e94d6e0464cf434819c7d0f8bba5eaa2b9b65dea5bc7433d",
+      "size": 10031,
+      "summary": "rmpc theme in iNiR or album cover colours, with cover, lyrics and cava layout",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "terminal",
+        "music",
+        "rmpc",
+        "colours"
+      ],
+      "updated": "2026-12-07",
+      "version": "1.6.0",
+      "votesDown": 0,
+      "votesUp": 2
+    },
+    {
+      "added": "2026-11-17",
+      "authors": [
+        "Nachtasyl"
+      ],
+      "changes": [
+        {
+          "version": "1.1.0",
+          "notes": [
+            "Classic, Folio and Prism style switcher in the editor header.",
+            "Header toggle between floating Window and desktop Overlay."
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "notes": [
+            "Initial release: single-clip editing with trim, crop, rotate, flip, speed and mute.",
+            "MP4 compression, GIF export, MP3 extraction and frame snapshots.",
+            "Automatic Edit Video prompt after screen recordings; native Material, iRiS and Waffle styling; all 18 Hub languages."
+          ]
+        }
+      ],
+      "description": "Edit one local video: trim, crop, rotate, flip, compress, extract MP3 audio, export GIFs, or save a frame. Native family controls and automatic recording-finished prompts.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/video-editor-1.1.0.tar.gz",
+      "downloads": 1972,
+      "families": [],
+      "icon": "extension",
+      "id": "video-editor",
+      "installs": 738,
+      "kind": "component",
+      "license": "GPL-3.0-only",
+      "minInir": "3.1.1",
+      "name": "Video Editor",
+      "package": "packages/video-editor-1.1.0.tar.gz",
+      "path": "components/video-editor",
+      "permissions": [
+        "process",
+        "files"
+      ],
+      "preview": "previews/video-editor.webp",
+      "provides": "modules/video-editor",
+      "sha256": "f0f13fc320ac3b01358ee6655268ec86da760d1513275bc862acc4b8649f6296",
+      "size": 71868,
+      "summary": "Trim, crop, compress, and export local videos",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "video",
+        "editing",
+        "ffmpeg"
+      ],
+      "updated": "2026-11-18",
+      "version": "1.1.0",
+      "votesDown": 0,
+      "votesUp": 3
+    },
+    {
+      "added": "2026-11-29",
+      "authors": [
+        "Neim87"
+      ],
+      "changes": [
+        {
+          "version": "1.1.0",
+          "notes": [
+            "Works in iRiS too: the card sits bottom-left on iRiS's own glass or plate",
+            "The card keeps its place when a style draws a glow around it"
+          ]
+        }
+      ],
+      "description": "A player card for Material (top-left) and iRiS (bottom-left, on iRiS's own glass or plate): the cover spins as a vinyl record ringed by a live spectrum, the seek bar uncovers a wave of the music, and under the player you switch between synced lyrics (click a line to jump there) and the EasyEffects equalizer with presets. Soft lights drift behind it and glow with the bass. It wears every Material global style, light or dark.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/vinyl-player-1.1.0.tar.gz",
+      "downloads": 688,
+      "families": [
+        "material",
+        "iris"
+      ],
+      "icon": "album",
+      "id": "vinyl-player",
+      "installs": 279,
+      "kind": "component",
+      "license": "MIT",
+      "minInir": "3.1.0",
+      "name": "Vinyl Player",
+      "package": "packages/vinyl-player-1.1.0.tar.gz",
+      "path": "components/vinyl-player",
+      "permissions": [],
+      "preview": "previews/vinyl-player.webp",
+      "provides": "modules/vinyl-player",
+      "sha256": "2605426ff6e1f54882e69a8f2b54fd1db9c2940d6110b23f9be1348aa68c72ce",
+      "size": 15948,
+      "summary": "A compact player with a spinning record, synced lyrics and an equalizer",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "music",
+        "media",
+        "lyrics",
+        "equalizer",
+        "vinyl",
+        "mpris"
+      ],
+      "updated": "2026-12-02",
+      "version": "1.1.0",
+      "votesDown": 0,
+      "votesUp": 3
+    },
+    {
+      "added": "2026-11-04",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [
+        {
+          "version": "1.0.3",
+          "notes": [
+            "A new preview, made from a clean desktop"
+          ]
+        }
+      ],
+      "description": "A Design for iRiS: the same shell in another colour, type and motion. Lacquer and gofun paper from inir-accel's airisu palette, a vermilion hanko for what is live, figures that lean like a livery number, detents instead of springs, and an Island that stamps the day as a seal.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/airisu-1.0.3.tar.gz",
+      "downloads": 2059,
+      "families": [
+        "iris"
+      ],
+      "icon": "brush",
+      "id": "airisu",
+      "installs": 1451,
+      "kind": "design",
+      "license": "GPL-3.0-only",
+      "minInir": "2.33.0",
+      "name": "AIRISU",
+      "package": "packages/airisu-1.0.3.tar.gz",
+      "path": "designs/airisu",
+      "permissions": [],
+      "preview": "previews/airisu.webp",
+      "provides": "modules/airisu",
+      "reactions": {
+        "❤️": 15,
+        "🤯": 1,
+        "🫃": 16
+      },
+      "requires": [
+        "iris"
+      ],
+      "sha256": "af860833f72a43f7a28c516983d029c6e8ba5512d77a435199e88a2ac91f6eba",
+      "size": 35874,
+      "summary": "iRiS in lacquer: urushi black, a vermilion seal, leaning figures",
+      "surfaces": [
+        "look"
+      ],
+      "tags": [
+        "design",
+        "japanese",
+        "lacquer",
+        "vermilion"
+      ],
+      "updated": "2026-11-07",
+      "version": "1.0.3",
+      "votesDown": 0,
+      "votesUp": 19
+    },
+    {
+      "added": "2026-11-10",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [
+        {
+          "version": "1.1.0",
+          "notes": [
+            "The spectrum comes back to the desktop widgets: their Prism light splits into its colours",
+            "A cleaner mark: one solid prism lit by the spectrum, in the Dock and wherever iRiS shows its mark",
+            "The Island at rest: the hour over a short line of the spectrum that opens under the pointer",
+            "Smoked glass: panels and widgets keep Prism's near-black over any wallpaper"
+          ]
+        },
+        {
+          "version": "1.0.2",
+          "notes": [
+            "Glass stays your choice: Prism no longer makes every body solid"
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "notes": [
+            "No rim round panels and cards: each one stands off by its fill",
+            "Settings areas keep their marks instead of numbers, and Spotlight results lose their numbers"
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "notes": [
+            "The whole shell in Prism's language: the near-black of Prism Settings, white solids, round marks and hairlines of light, quick to move",
+            "Black that is never flat: each panel takes a soft haze of the spectrum from one corner",
+            "Controls of their own: ON and OFF written on the switch, white levels with the spectrum at their head, lit tiles in solid white",
+            "The Island at rest: a thread of white light meets the hour and leaves it as the spectrum",
+            "Desktop widgets wear their Prism faces while it is on"
+          ]
+        }
+      ],
+      "description": "A Design for iRiS that dresses the whole shell in the language of Prism, iRiS's Settings: the three near-black neutrals and Apple's label inks, white solids for what is chosen, round marks, bodies that stand off by their fill and quick motion. Its glass keeps a smoked near-black over any wallpaper. At rest the Island shows the hour over a short line of the spectrum. Desktop widgets wear their Prism faces, their light split into the spectrum; your accent still marks where you are.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/prism-1.1.0.tar.gz",
+      "downloads": 2506,
+      "families": [
+        "iris"
+      ],
+      "icon": "flare",
+      "id": "prism",
+      "installs": 1214,
+      "kind": "design",
+      "license": "GPL-3.0-only",
+      "minInir": "3.0.2",
+      "name": "Prism",
+      "package": "packages/prism-1.1.0.tar.gz",
+      "path": "designs/prism",
+      "permissions": [],
+      "preview": "previews/prism.webp",
+      "provides": "modules/prism",
+      "requires": [
+        "iris"
+      ],
+      "sha256": "7bbf8cc5ea331e925880cbcda660e24b3e959e2556ad79f429127828c392fac4",
+      "size": 4131,
+      "summary": "iRiS in Prism's language: smoked near-black, white solids and the spectrum",
+      "surfaces": [
+        "look"
+      ],
+      "tags": [
+        "design",
+        "prism",
+        "dark",
+        "spectrum"
+      ],
+      "updated": "2026-11-21",
+      "version": "1.1.0",
+      "votesDown": 0,
+      "votesUp": 4
+    },
+    {
+      "added": "2026-10-27",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [
+        {
+          "version": "2.36.31",
+          "notes": [
+            "M3 bars, docks and Framed surfaces follow the selected blur backend and the live Glyph wallpaper.",
+            "Glass and Liquid share wallpaper textures instead of recreating them for each plate."
+          ]
+        },
+        {
+          "version": "2.36.27",
+          "notes": [
+            "Every option in Settings goes back to its default on its own: a mark shows beside what you changed",
+            "Dock and bar hovers are clear glass instead of black with compositor blur",
+            "Opening Settings no longer changes the recording preset or turns off terminals that are not installed",
+            "Theme schedule accepts midnight; motion sliders line up"
+          ]
+        },
+        {
+          "version": "2.36.26",
+          "notes": [
+            "The M3 bar works on the left and right edges, with every corner style, Framed layout and editing",
+            "Compositor glass is even: hugged corners, loose groups and the dock share one tint, with smooth edges",
+            "A fine lit edge around glass surfaces, adjustable in Settings › Effects › Edge light",
+            "Desktop widgets can frost the wallpaper in Material and Cards",
+            "Softer frame and notch curves, with body radius and curve smoothing to taste; dock hovers stay clear of them"
+          ]
+        },
+        {
+          "version": "2.36.25",
+          "notes": [
+            "Liquid style: glass that bends the wallpaper like a lens, with its own editor",
+            "Liquid bars, dock, sidebars, menus, overview and widgets"
+          ]
+        },
+        {
+          "version": "2.36.24",
+          "notes": [
+            "Shape-aware compositor glass, rounded menus and tooltips, and crisp M3 task icons"
+          ]
+        },
+        {
+          "version": "2.36.23",
+          "notes": [
+            "Adjustable grouped frames and curved dock notches",
+            "Native compositor glass on Material surfaces, with opacity control; dock edit grips stay in edit mode"
+          ]
+        },
+        {
+          "version": "2.36.22",
+          "notes": [
+            "Framed mode joins the horizontal M3 bar and dock to a continuous screen frame."
+          ]
+        },
+        {
+          "version": "2.36.19",
+          "notes": [
+            "Edit Desktop has a wallpaper strip with live preview and a separate remembered arrangement"
+          ]
+        }
+      ],
+      "description": "",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/ii-2.36.31.tar.gz",
+      "downloads": 5230,
+      "families": [],
+      "hosts": [
+        "9animetv.to",
+        "ankiweb.net",
+        "coingecko.com",
+        "discord.com",
+        "google.com",
+        "jogruber.de",
+        "konachan.net",
+        "m3.material.io",
+        "openai.com",
+        "sponsor.ajay.app",
+        "vcrdb.net",
+        "wallhaven.cc",
+        "wikimedia.org",
+        "www.apache.org",
+        "yande.re",
+        "youtube.com"
+      ],
+      "icon": "dashboard",
+      "id": "ii",
+      "installs": 2230,
+      "kind": "family",
+      "license": "GPL-3.0-only",
+      "minInir": "3.1.2",
+      "name": "Material",
+      "package": "packages/ii-2.36.31.tar.gz",
+      "path": "families/ii",
+      "permissions": [
+        "process",
+        "network",
+        "files"
+      ],
+      "preview": "previews/ii.webp",
+      "provides": "modules/ii",
+      "sha256": "445bb23ac46a8d64e9abf18f4538d356d7641dab8a10c31d63daec0dc7252a4e",
+      "size": 2905420,
+      "summary": "Material 3 Expressive panels, bars, docks and widgets in nine global styles.",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "family"
+      ],
+      "updated": "2026-12-06",
+      "version": "2.36.31",
+      "votesDown": 0,
+      "votesUp": 10
+    },
+    {
+      "added": "2026-10-27",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [
+        {
+          "version": "2.33.170",
+          "notes": [
+            "Pieces uses consistent spacing on the iRiS layout grid; live wallpaper materials follow Glyph."
+          ]
+        },
+        {
+          "version": "2.33.169",
+          "notes": [
+            "Pieces: live placement map, search, category filters and distinct add, inspect and remove actions",
+            "Audio cards: prominent volume controls, native device selection and VPN switches"
+          ]
+        },
+        {
+          "version": "2.33.168",
+          "notes": [
+            "Group Pieces by purpose, show availability and use the active look’s native selection",
+            "Refine bubble, card and widget feedback; keep text and hit targets stable. Prevent Customize and Island overlap",
+            "Improve card scrolling, docking previews and control placement feedback"
+          ]
+        },
+        {
+          "version": "2.33.167",
+          "notes": [
+            "Refine Customize with native toolbar chips, clearer inspector hierarchy, responsive design cards and scroll feedback",
+            "Make Pieces a responsive library with visible add and selected states, and reserve room for the dock"
+          ]
+        },
+        {
+          "version": "2.33.166",
+          "notes": [
+            "Customize: a wider Island inspector with responsive design previews and fixed placement controls",
+            "Native plates distinguish hovered modules and zones, insertion targets and completed moves"
+          ]
+        },
+        {
+          "version": "2.33.165",
+          "notes": [
+            "Customize uses the visible bar arrangement, including pieces absorbed from floating bubbles",
+            "Reorder the Island along the bar or carry it to another edge, move pieces between the bar and bubbles, and inspect each module",
+            "Use native iRiS hover and selection, zone controls, cancellation and reversible placement changes"
+          ]
+        },
+        {
+          "version": "2.33.164",
+          "notes": [
+            "Wallpaper picker: wrap toolbar and keep apply controls visible on narrower displays (#339)"
+          ]
+        },
+        {
+          "version": "2.33.163",
+          "notes": [
+            "Arrange Shelf, Pods and Menu bar directly, including the Island and modules awaiting data",
+            "Choose a module’s zone, reorder it or remove it from the live inspector and Pieces library",
+            "Keep live arrangement and Settings in sync, and make each drop a single configuration change"
+          ]
+        }
+      ],
+      "description": "",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/iris-2.33.170.tar.gz",
+      "downloads": 5276,
+      "families": [],
+      "hosts": [
+        "bing.com",
+        "brave.com",
+        "duckduckgo.com",
+        "google.com",
+        "startpage.com"
+      ],
+      "icon": "visibility",
+      "id": "iris",
+      "installs": 2196,
+      "kind": "family",
+      "license": "GPL-3.0-only",
+      "minInir": "3.1.2",
+      "name": "iRiS",
+      "package": "packages/iris-2.33.170.tar.gz",
+      "path": "families/iris",
+      "permissions": [
+        "process",
+        "network",
+        "files"
+      ],
+      "preview": "previews/iris.webp",
+      "provides": "modules/iris",
+      "reactions": {
+        "❤️": 16,
+        "🏊": 1,
+        "🫃": 19
+      },
+      "sha256": "f59043aba91c4a904737122a6be9be12472cbb648c11d8631584337fb018ba6b",
+      "size": 4072063,
+      "summary": "One living body: the Island, the chassis and Apple-grade motion.",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "family"
+      ],
+      "updated": "2026-12-06",
+      "version": "2.33.170",
+      "votesDown": 0,
+      "votesUp": 21
+    },
+    {
+      "added": "2026-11-17",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [
+        {
+          "version": "4.9.5",
+          "notes": [
+            "Glass, Liquid and Compositor blur join the original finishes, with live wallpaper sampling and adjustable lens controls.",
+            "Toggle Glyph in the wallpaper picker or Settings; wallpaper accents and previews follow its colours."
+          ]
+        },
+        {
+          "version": "4.9.4",
+          "notes": [
+            "The welcome wizard sets the bar's edge and whether it floats or meets the edge"
+          ]
+        },
+        {
+          "version": "4.9.3",
+          "notes": [
+            "The bar's parts drag into place in Settings, on the bar or hidden, by pointer or keys"
+          ]
+        },
+        {
+          "version": "4.9.0",
+          "notes": [
+            "Custom and wallpaper accents, tinted glass, automatic scheme and adjustable shadows",
+            "Dashboard alignment, responsive sidebar, consistent profile restoration and dock preview timing",
+            "Shared window identities, blur boundaries, reduced motion and panel focus improvements"
+          ]
+        },
+        {
+          "version": "4.7.0",
+          "notes": [
+            "Settings uses a single wallpaper header with contextual state and subsections in the navigation rail",
+            "Native glyphs use curve rendering; edit mode keeps the previous wallpaper until the next is ready"
+          ]
+        },
+        {
+          "version": "4.6.0",
+          "notes": [
+            "Wallpaper drafts apply when desktop editing finishes; controls and profile pictures have clean edges",
+            "Settings has contextual wallpaper headers, section navigation and clearer typography"
+          ]
+        },
+        {
+          "version": "4.5.0",
+          "notes": [
+            "Choose individual glass panels anchored to the bar, or keep the unified dashboard"
+          ]
+        },
+        {
+          "version": "4.4.0",
+          "notes": [
+            "Widget faces adapt to their actual card size, with clearer readings, controls, calendars and weather forecasts",
+            "A desktop editing pane and shared widget settings keep the layout, appearance and options together"
+          ]
+        }
+      ],
+      "description": "",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/nihil-4.9.5.tar.gz",
+      "downloads": 2185,
+      "families": [],
+      "icon": "blur_circular",
+      "id": "nihil",
+      "installs": 761,
+      "kind": "family",
+      "license": "GPL-3.0-only",
+      "minInir": "3.1.2",
+      "name": "NiHiL",
+      "package": "packages/nihil-4.9.5.tar.gz",
+      "path": "families/nihil",
+      "permissions": [
+        "process",
+        "network",
+        "files"
+      ],
+      "preview": "previews/nihil.webp",
+      "provides": "modules/nihil",
+      "reactions": {
+        "🔥": 1
+      },
+      "requires": [
+        "ii"
+      ],
+      "sha256": "75aab0114a095cd3015d0bc142372c637522e00e0087166ed319d8f0e9417573",
+      "size": 464403,
+      "summary": "A floating glass bar on any edge and one dashboard that holds every page.",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "family"
+      ],
+      "updated": "2026-12-06",
+      "version": "4.9.5",
+      "votesDown": 0,
+      "votesUp": 1
+    },
+    {
+      "added": "2026-10-27",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [
+        {
+          "version": "2.34.46",
+          "notes": [
+            "Glyph follows the visible desktop and overview backdrop, including video playback.",
+            "Glass and Liquid use the effective wallpaper and respect the blur backend for each area."
+          ]
+        },
+        {
+          "version": "2.34.45",
+          "notes": [
+            "Settings has an address bar that holds the path, history and search, and each group opens on a grid of its pages"
+          ]
+        },
+        {
+          "version": "2.34.43",
+          "notes": [
+            "Words this family shares with the rest of the shell read the same everywhere, in every language"
+          ]
+        },
+        {
+          "version": "2.34.42",
+          "notes": [
+            "Liquid glass on the taskbar and its panels, picked with Material's style"
+          ]
+        },
+        {
+          "version": "2.34.41",
+          "notes": [
+            "Keep compositor blur inside rounded popup edges"
+          ]
+        },
+        {
+          "version": "2.34.39",
+          "notes": [
+            "Edit Desktop stages the native clock and wallpapers, with undo and redo for the clock"
+          ]
+        },
+        {
+          "version": "2.34.38",
+          "notes": [
+            "Buttons that act on the shell run inside it, with no process started; the rest call the inir command directly"
+          ]
+        },
+        {
+          "version": "2.34.37",
+          "notes": [
+            "Settings buttons open Settings in the shell itself, with no script in between"
+          ]
+        }
+      ],
+      "description": "",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/waffle-2.34.46.tar.gz",
+      "downloads": 5067,
+      "families": [],
+      "hosts": [
+        "api.openai.com",
+        "quickshell.outfoxxed.me"
+      ],
+      "icon": "grid_view",
+      "id": "waffle",
+      "installs": 2130,
+      "kind": "family",
+      "license": "GPL-3.0-only",
+      "minInir": "3.1.2",
+      "name": "Waffle",
+      "package": "packages/waffle-2.34.46.tar.gz",
+      "path": "families/waffle",
+      "permissions": [
+        "process",
+        "network",
+        "files"
+      ],
+      "preview": "previews/waffle.webp",
+      "provides": "modules/waffle",
+      "requires": [
+        "ii"
+      ],
+      "sha256": "c08a98ae8b8193ddfec5fcdb65d4bf0294517aa5effb945a433dd54995d459aa",
+      "size": 879311,
+      "summary": "Windows 11 for people who want it: taskbar, Start, Action Center.",
+      "surfaces": [
+        "shell"
+      ],
+      "tags": [
+        "family"
+      ],
+      "updated": "2026-12-06",
+      "version": "2.34.46",
+      "votesDown": 0,
+      "votesUp": 1
+    },
+    {
+      "added": "2026-10-09",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [],
+      "description": "Soft glass over the wallpaper, moss-green accent, amber highlight and slow, gentle motion.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/moss-garden-1.0.0.tar.gz",
+      "downloads": 131,
+      "families": [
+        "iris"
+      ],
+      "icon": "style",
+      "id": "moss-garden",
+      "installs": 168,
+      "kind": "iris-theme",
+      "license": "MIT",
+      "minInir": "",
+      "name": "Moss Garden",
+      "package": "packages/moss-garden-1.0.0.tar.gz",
+      "path": "iris-themes/moss-garden",
+      "permissions": [],
+      "preview": "previews/moss-garden.svg",
+      "sha256": "3b2d50abfd111b99eac4f86a2ef2ec8f0ed9eaa3dd60566749b90b9c38e0c7f1",
+      "size": 541,
+      "summary": "Soft moss-green glass with slow, gentle motion",
+      "surfaces": [
+        "look"
+      ],
+      "tags": [
+        "glass",
+        "green",
+        "calm"
+      ],
+      "updated": "2026-10-09",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 2
+    },
+    {
+      "added": "2026-10-09",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [],
+      "dark": false,
+      "description": "Warm paper and amber light, a calm light theme for daytime work.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/paper-lantern-1.0.0.tar.gz",
+      "downloads": 110,
+      "families": [
+        "material",
+        "waffle"
+      ],
+      "icon": "palette",
+      "id": "paper-lantern",
+      "installs": 128,
+      "kind": "theme",
+      "license": "MIT",
+      "minInir": "",
+      "name": "Paper Lantern",
+      "package": "packages/paper-lantern-1.0.0.tar.gz",
+      "path": "themes/paper-lantern",
+      "permissions": [],
+      "preview": "previews/paper-lantern.svg",
+      "reactions": {
+        "🔥": 3
+      },
+      "sha256": "2419c655c37d53c17c405f30d04c930243aa5151650b12dc3351b9071173eb38",
+      "size": 685,
+      "summary": "Warm paper and amber light for daytime",
+      "surfaces": [
+        "colours"
+      ],
+      "swatch": [
+        "#fff8f5",
+        "#fdeadf",
+        "#8b5122",
+        "#755946",
+        "#686028",
+        "#3d3027"
+      ],
+      "tags": [
+        "light",
+        "warm"
+      ],
+      "updated": "2026-10-09",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 4
+    },
+    {
+      "added": "2026-10-09",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [],
+      "dark": true,
+      "description": "Cool sea-glass teal over deep slate, for long nights at the terminal.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/tidepool-1.0.0.tar.gz",
+      "downloads": 156,
+      "families": [
+        "material",
+        "waffle"
+      ],
+      "icon": "palette",
+      "id": "tidepool",
+      "installs": 202,
+      "kind": "theme",
+      "license": "MIT",
+      "minInir": "",
+      "name": "Tidepool",
+      "package": "packages/tidepool-1.0.0.tar.gz",
+      "path": "themes/tidepool",
+      "permissions": [],
+      "preview": "previews/tidepool.svg",
+      "sha256": "a2e524f261a69e1ae30e47ff82e8677d99df72e3cf96dd0d41a96a019f09e0ab",
+      "size": 711,
+      "summary": "Sea-glass teal over deep slate",
+      "surfaces": [
+        "colours"
+      ],
+      "swatch": [
+        "#0a0f0e",
+        "#131b1a",
+        "#82d6cb",
+        "#b1ccc7",
+        "#9dcde4",
+        "#dce8e5"
+      ],
+      "tags": [
+        "dark",
+        "cool"
+      ],
+      "updated": "2026-10-09",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 0
+    },
+    {
+      "added": "2026-10-09",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [],
+      "description": "Excalidraw as a tab of Material's left sidebar: sketch a layout, a flow or an idea without leaving the desktop. Your drawings stay in the site's own storage.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/excalidraw-1.0.0.tar.gz",
+      "downloads": 82,
+      "families": [
+        "material"
+      ],
+      "icon": "draw",
+      "id": "excalidraw",
+      "installs": 125,
+      "kind": "webapp",
+      "license": "MIT",
+      "minInir": "",
+      "name": "Excalidraw",
+      "package": "packages/excalidraw-1.0.0.tar.gz",
+      "path": "webapps/excalidraw",
+      "permissions": [],
+      "preview": "previews/excalidraw.webp",
+      "sha256": "d1b942f74fc40c7962d407d2232cd05ccc4ca362c921166b751b130a8d5a0af7",
+      "size": 187,
+      "summary": "A hand-drawn whiteboard in the left sidebar",
+      "surfaces": [
+        "sidebar"
+      ],
+      "tags": [
+        "drawing",
+        "productivity"
+      ],
+      "updated": "2026-10-10",
+      "url": "https://excalidraw.com",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 3
+    },
+    {
+      "added": "2026-11-11",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [],
+      "description": "What is playing, your wallpaper, a picture, a word or one of nine built-in subjects, drawn as glowing glyphs that never sit still: sixteen styles, every character set, palette and screen effect of Afterglyph. Drawn by the graphics card. Also a card in Waffle's Widgets panel.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/afterglyph-2.2.1.tar.gz",
+      "downloads": 185,
+      "families": [
+        "material",
+        "iris",
+        "nihil",
+        "waffle"
+      ],
+      "icon": "blur_on",
+      "id": "afterglyph",
+      "installs": 199,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "3.0.2",
+      "name": "Afterglyph",
+      "package": "packages/afterglyph-2.2.1.tar.gz",
+      "path": "widgets/afterglyph",
+      "permissions": [],
+      "preview": "previews/afterglyph.webp",
+      "reactions": {
+        "❤️": 1
+      },
+      "sha256": "32f06bf2e3a93cd211a5502159c17f233e5c4df1ff867165d25ccbbc8f9893f9",
+      "size": 8618,
+      "summary": "Music, wallpaper, words and nine subjects as living glyphs, in sixteen styles",
+      "surfaces": [
+        "desktop",
+        "waffle-widgets"
+      ],
+      "tags": [
+        "art",
+        "music",
+        "wallpaper",
+        "glyphs"
+      ],
+      "updated": "2026-11-11",
+      "version": "2.2.1",
+      "votesDown": 0,
+      "votesUp": 5
+    },
+    {
+      "added": "2026-12-08",
+      "authors": [
+        "lothesito"
+      ],
+      "changes": [],
+      "description": "Your headset first: its battery as a ring, and where the sound plays. Every paired device is one click to connect, with tries again and a plain reason when it does not answer. When a headset connects the sound moves to it, with Undo in the notice; at 20 % and 10 % you hear about the battery. A list on the iRiS Island, a card on the desktop.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/bt-devices-1.0.0.tar.gz",
+      "downloads": 18,
+      "families": [
+        "material",
+        "iris",
+        "nihil"
+      ],
+      "icon": "bluetooth",
+      "id": "bt-devices",
+      "installs": 13,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "Bluetooth",
+      "package": "packages/bt-devices-1.0.0.tar.gz",
+      "path": "widgets/bt-devices",
+      "permissions": [
+        "process"
+      ],
+      "preview": "previews/bt-devices.webp",
+      "sha256": "b93ce7be6c164c0474e5db3caadbe1cbb5b5ba196e24ca62e3762cb59b508ca8",
+      "size": 12395,
+      "summary": "Your headset's battery, one-click connect that retries, sound that follows",
+      "surfaces": [
+        "desktop",
+        "island"
+      ],
+      "tags": [
+        "bluetooth",
+        "headphones",
+        "battery",
+        "audio"
+      ],
+      "updated": "2026-12-08",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 0
+    },
+    {
+      "added": "2026-10-09",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [
+        {
+          "version": "1.2.0",
+          "notes": [
+            "The desktop card in three sizes: small, medium and large",
+            "Under iRiS it wears the family's widget designs: iRiS and Prism cards whose ruler lights today's tick on the wait"
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "notes": [
+            "A card in Material's left sidebar, and a tab you can turn on for the right sidebar"
+          ]
+        }
+      ],
+      "description": "Days left until a date you care about. On the desktop in three sizes: the figure in a Material shape you pick with a wavy bar for the wait, or under iRiS its iRiS and Prism cards with the wait as a ruler whose tick for today is lit. Also a card in Material's sidebars, a line on the iRiS Island and a card in Waffle's Widgets panel.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/countdown-1.2.0.tar.gz",
+      "downloads": 148,
+      "families": [
+        "material",
+        "iris",
+        "nihil",
+        "waffle"
+      ],
+      "featured": true,
+      "icon": "hourglass_bottom",
+      "id": "countdown",
+      "installs": 132,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "Countdown",
+      "package": "packages/countdown-1.2.0.tar.gz",
+      "path": "widgets/countdown",
+      "permissions": [],
+      "preview": "previews/countdown.webp",
+      "reactions": {
+        "🔥": 1
+      },
+      "sha256": "15a9bb0302fc305fe6a85948d35ec008f3ea0368fe483e46e9374232e91b616b",
+      "size": 10896,
+      "summary": "Days left until a date you care about, in every family",
+      "surfaces": [
+        "desktop",
+        "island",
+        "waffle-widgets",
+        "sidebar"
+      ],
+      "tags": [
+        "time",
+        "example"
+      ],
+      "updated": "2026-11-17",
+      "version": "1.2.0",
+      "votesDown": 0,
+      "votesUp": 5
+    },
+    {
+      "added": "2026-11-16",
+      "authors": [
+        "yukazakiri"
+      ],
+      "changes": [
+        {
+          "version": "1.0.1",
+          "notes": [
+            "A picture of each of the five looks, in the README and on its page"
+          ]
+        }
+      ],
+      "description": "Your contribution graph on the desktop: GitHub, GitLab and Forgejo (Codeberg, Gitea), in five looks — squares, instrument, bars, this month, or today in a shape — with the streak that is still going, the longest one and the busiest day. A card on the desktop, a card in Material's sidebars, a line on the iRiS Island and a card in Waffle's Widgets panel.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/dev-stats-1.0.1.tar.gz",
+      "downloads": 104,
+      "families": [
+        "material",
+        "iris",
+        "nihil",
+        "waffle"
+      ],
+      "hosts": [
+        "codeberg.org",
+        "github.com",
+        "gitlab.com"
+      ],
+      "icon": "commit",
+      "id": "dev-stats",
+      "installs": 89,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "3.1.0",
+      "name": "Dev Stats",
+      "package": "packages/dev-stats-1.0.1.tar.gz",
+      "path": "widgets/dev-stats",
+      "permissions": [
+        "process",
+        "network"
+      ],
+      "preview": "previews/dev-stats.webp",
+      "sha256": "46f8ad033157b5ed19acfca3ac3d79693f0561ffd9afe699863315929c29d53f",
+      "size": 18107,
+      "summary": "Your contribution graph on the desktop, in every family",
+      "surfaces": [
+        "desktop",
+        "island",
+        "waffle-widgets",
+        "sidebar"
+      ],
+      "tags": [
+        "github",
+        "gitlab",
+        "forgejo",
+        "contributions",
+        "dev",
+        "heatmap"
+      ],
+      "updated": "2026-11-16",
+      "version": "1.0.1",
+      "votesDown": 0,
+      "votesUp": 1
+    },
+    {
+      "added": "2026-11-12",
+      "authors": [
+        "yukazakiri"
+      ],
+      "changes": [
+        {
+          "version": "0.6.0",
+          "notes": [
+            "Layout switch in the widget header, layout IPC and a visual layout picker"
+          ]
+        }
+      ],
+      "description": "Docker containers on your desktop in three layouts, with live CPU/memory monitoring, lifecycle controls, logs and RAM/CPU limit sliders.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/inir-docker-0.6.1.tar.gz",
+      "downloads": 220,
+      "families": [
+        "material",
+        "iris",
+        "nihil"
+      ],
+      "icon": "deployed_code",
+      "id": "inir-docker",
+      "installs": 151,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "3.0.0",
+      "name": "iNiR Docker",
+      "package": "packages/inir-docker-0.6.1.tar.gz",
+      "path": "widgets/inir-docker",
+      "permissions": [
+        "process"
+      ],
+      "preview": "previews/inir-docker.webp",
+      "sha256": "6277c95fda85a0c49c3b0ebfb332dbbdc4052ca05dd0bf4e1c3e6ca4beb543fe",
+      "size": 19564,
+      "summary": "Docker containers with live CPU and memory",
+      "surfaces": [
+        "desktop",
+        "island"
+      ],
+      "tags": [
+        "docker",
+        "containers",
+        "system",
+        "dev"
+      ],
+      "updated": "2026-12-05",
+      "version": "0.6.1",
+      "votesDown": 0,
+      "votesUp": 3
+    },
+    {
+      "added": "2026-11-16",
+      "authors": [
+        "yukazakiri"
+      ],
+      "changes": [
+        {
+          "version": "1.0.2",
+          "notes": [
+            "Cameras that don't fit are counted in the header instead of being drawn past the card's edge",
+            "Recovers on its own after a shell reload, instead of staying on 'not answering'"
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "notes": [
+            "A refresh button in the header, and Try again when the panel is not answering",
+            "The gear opens the panel's manage view, and a button that cannot be delivered says so"
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "notes": [
+            "Your cameras on the desktop, in the colours of the wallpaper behind them",
+            "Installed with the camera panel, which owns the cameras and the frames"
+          ]
+        }
+      ],
+      "description": "The cameras from the camera panel, as a grid on the desktop. The panel does the work: this card asks it for the list, asks it to keep the frames running while the card is on screen, and paints what it writes. Click a tile to pin that camera.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/inircam-widget-1.0.2.tar.gz",
+      "downloads": 418,
+      "families": [
+        "material",
+        "iris",
+        "nihil"
+      ],
+      "icon": "videocam",
+      "id": "inircam-widget",
+      "installs": 82,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "3.1.0",
+      "name": "Cameras",
+      "package": "packages/inircam-widget-1.0.2.tar.gz",
+      "path": "widgets/inircam-widget",
+      "permissions": [
+        "process"
+      ],
+      "preview": "previews/inircam-widget.webp",
+      "sha256": "c5e4bf91e9a4f6648ce1d86fd51d39b68689fea483df4e76847b50f098fe12e0",
+      "size": 5165,
+      "summary": "The camera panel's cameras, as a grid on the desktop",
+      "surfaces": [
+        "desktop"
+      ],
+      "tags": [
+        "camera",
+        "rtsp",
+        "video",
+        "widget"
+      ],
+      "updated": "2026-11-19",
+      "version": "1.0.2",
+      "votesDown": 0,
+      "votesUp": 0
+    },
+    {
+      "added": "2026-11-16",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [],
+      "description": "What comes in and goes out of your connection, second by second, and its last minute as a horizon: in above the line, out below it, on one scale. Names the link (Wi-Fi, Ethernet, VPN). Under iRiS it wears the iRiS, Prism or Material design.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/net-traffic-1.0.0.tar.gz",
+      "downloads": 61,
+      "families": [
+        "material",
+        "iris",
+        "nihil"
+      ],
+      "icon": "swap_vert",
+      "id": "net-traffic",
+      "installs": 52,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "3.1.0",
+      "name": "Network",
+      "package": "packages/net-traffic-1.0.0.tar.gz",
+      "path": "widgets/net-traffic",
+      "permissions": [
+        "files"
+      ],
+      "preview": "previews/net-traffic.webp",
+      "sha256": "b5c5d5308fb385e3b688556ec95e6fe679e7386bf7ca23b842d7208ba097e821",
+      "size": 15764,
+      "summary": "Your connection's traffic in and out, live, with its last minute drawn",
+      "surfaces": [
+        "desktop"
+      ],
+      "tags": [
+        "network",
+        "traffic",
+        "speed",
+        "system"
+      ],
+      "updated": "2026-11-17",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 3
+    },
+    {
+      "added": "2026-11-09",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [
+        {
+          "version": "2.3.4",
+          "notes": [
+            "The tuner gives the keyboard to a password prompt while it asks"
+          ]
+        },
+        {
+          "version": "2.3.0",
+          "notes": [
+            "Under iRiS the desktop card wears the family's widget designs: iRiS (its glass and plate), Prism and Material, in the three sizes",
+            "Pick one from the card's quick controls, or let it follow the design every widget wears"
+          ]
+        },
+        {
+          "version": "2.2.0",
+          "notes": [
+            "The desktop card in three sizes: small (play, find, next), medium (station, place, song, volume) and large, with your stations a click away",
+            "A bigger play button and keys; a station name that wraps instead of being cut",
+            "The Instrument look follows the three sizes too"
+          ]
+        },
+        {
+          "version": "2.1.2",
+          "notes": [
+            "In Countries, Genres or Languages, a word that matches none searches stations by name",
+            "`inir radio toggle` answers what the radio turns into"
+          ]
+        },
+        {
+          "version": "2.1.0",
+          "notes": [
+            "A tuner with search, countries, genres, languages, favourites and volume, drawn in each family's own look",
+            "Its commands answer with no face on screen, for keybinds"
+          ]
+        }
+      ],
+      "description": "Live stations from anywhere in the world. Press play and it finds one playing a genre you like, or anything at all; next takes you to another place. Shows the station, where it is and what it plays now. A card on the desktop, a player on the iRiS Island, a card in Waffle's Widgets panel.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/radio-2.3.4.tar.gz",
+      "downloads": 169,
+      "families": [
+        "material",
+        "iris",
+        "nihil",
+        "waffle"
+      ],
+      "hosts": [
+        "de1.api.radio-browser.info",
+        "de2.api.radio-browser.info",
+        "duckduckgo.com",
+        "fi1.api.radio-browser.info"
+      ],
+      "icon": "radio",
+      "id": "radio",
+      "installs": 122,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "3.1.0",
+      "name": "Radio",
+      "package": "packages/radio-2.3.4.tar.gz",
+      "path": "widgets/radio",
+      "permissions": [
+        "process",
+        "network"
+      ],
+      "preview": "previews/radio.webp",
+      "reactions": {
+        "🔥": 1
+      },
+      "sha256": "156e6442fd3c39925c98f50df3471d3640c86329bb0e8917aaa4f020d97b0276",
+      "size": 66633,
+      "summary": "Live stations from anywhere in the world, one click to play",
+      "surfaces": [
+        "desktop",
+        "island",
+        "waffle-widgets"
+      ],
+      "tags": [
+        "music",
+        "radio",
+        "discovery"
+      ],
+      "updated": "2026-11-19",
+      "version": "2.3.4",
+      "votesDown": 0,
+      "votesUp": 2
+    },
+    {
+      "added": "2026-10-09",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [],
+      "description": "Any command, kept fresh on the desktop or on the iRiS Island. What it prints picks the look: a percentage gets a bar, a number gets a large figure, text gets lines. It only runs while it is on screen, and an error shows what the command said.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/shell-line-1.0.0.tar.gz",
+      "downloads": 101,
+      "families": [
+        "material",
+        "iris",
+        "nihil"
+      ],
+      "icon": "terminal",
+      "id": "shell-line",
+      "installs": 136,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "2.33.0",
+      "name": "Shell Line",
+      "package": "packages/shell-line-1.0.0.tar.gz",
+      "path": "widgets/shell-line",
+      "permissions": [
+        "process"
+      ],
+      "preview": "previews/shell-line.webp",
+      "sha256": "02d7c1404dc53573e44b4f1cfceee948bd890829b397f257e205da36a766f694",
+      "size": 5941,
+      "summary": "Any command, drawn as a bar, a figure or lines",
+      "surfaces": [
+        "desktop",
+        "island"
+      ],
+      "tags": [
+        "system",
+        "terminal",
+        "example"
+      ],
+      "updated": "2026-11-01",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 1
+    },
+    {
+      "added": "2026-11-17",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [],
+      "description": "Every drive this computer has mounted: what is left on each and a bar of what it holds. A drive past nine tenths turns to the warning colour, and the card leads with it. Under iRiS it wears the iRiS, Prism or Material design.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/storage-1.0.0.tar.gz",
+      "downloads": 48,
+      "families": [
+        "material",
+        "iris",
+        "nihil"
+      ],
+      "icon": "hard_drive",
+      "id": "storage",
+      "installs": 44,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "3.1.0",
+      "name": "Storage",
+      "package": "packages/storage-1.0.0.tar.gz",
+      "path": "widgets/storage",
+      "permissions": [
+        "process"
+      ],
+      "preview": "previews/storage.webp",
+      "sha256": "8674f6a7a816245e0bd59f1bfd544483eb09a80aa27e552953e71495f6b223a1",
+      "size": 12057,
+      "summary": "What is left on every drive, and the one about to fill first",
+      "surfaces": [
+        "desktop"
+      ],
+      "tags": [
+        "storage",
+        "disk",
+        "system"
+      ],
+      "updated": "2026-11-17",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 3
+    },
+    {
+      "added": "2026-11-16",
+      "authors": [
+        "snowarch"
+      ],
+      "changes": [],
+      "description": "Your workspaces on the desktop as Niri lays them: one lane per workspace of the screen, its windows as wide as they are, the one in focus lit. Press a window to go to it, a lane to go to that workspace. Works on Niri and Umbriel; under iRiS it wears the iRiS, Prism or Material design.",
+      "download": "https://github.com/snowarch/inir-hub/releases/download/packages/workspaces-1.0.0.tar.gz",
+      "downloads": 46,
+      "families": [
+        "material",
+        "iris",
+        "nihil"
+      ],
+      "icon": "view_week",
+      "id": "workspaces",
+      "installs": 43,
+      "kind": "widget",
+      "license": "MIT",
+      "minInir": "3.1.0",
+      "name": "Workspaces",
+      "package": "packages/workspaces-1.0.0.tar.gz",
+      "path": "widgets/workspaces",
+      "permissions": [],
+      "preview": "previews/workspaces.webp",
+      "sha256": "7d5c5a8cb3b68c8bbdd3c0254ca82de788e6580a2c94e4c77fba17c12985d6d2",
+      "size": 15446,
+      "summary": "Your workspaces and their windows as Niri lays them, a press away",
+      "surfaces": [
+        "desktop"
+      ],
+      "tags": [
+        "niri",
+        "workspaces",
+        "windows"
+      ],
+      "updated": "2026-11-17",
+      "version": "1.0.0",
+      "votesDown": 0,
+      "votesUp": 1
+    }
+  ],
+  "name": "iNiR Hub",
+  "permissions": {
+    "files": "Reads or writes files outside its own folder",
+    "inject": "Injects scripts into the site it opens",
+    "network": "Talks to the internet",
+    "process": "Runs commands on your computer"
+  },
+  "schema": 1
+}
