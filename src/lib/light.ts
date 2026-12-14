@@ -344,3 +344,44 @@ export function drawLeaving(canvas: HTMLCanvasElement, pictures: HTMLImageElemen
 		fade: leave.fade ?? 0,
 	}, loaded as WebGLTexture[]);
 }
+
+/** The two strongest hues of a real picture, lifted to light tones: what tints its light (LightForm's rim and warmth,
+ *  the glow around it). Grey and dark pixels carry no hue; null when the picture has none or is not ready. */
+export function lightOf(image: HTMLImageElement): [string, string] | null {
+	if (!image.complete || !image.naturalWidth) return null;
+	const probe = document.createElement('canvas');
+	probe.width = 48;
+	probe.height = 27;
+	const ink = probe.getContext('2d', { willReadFrequently: true });
+	if (!ink) return null;
+	ink.drawImage(image, 0, 0, probe.width, probe.height);
+	const bins = Array.from({ length: 12 }, () => ({ weight: 0, x: 0, y: 0, s: 0 }));
+	const data = ink.getImageData(0, 0, probe.width, probe.height).data;
+	for (let i = 0; i < data.length; i += 4) {
+		const [r, g, b] = [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255];
+		const max = Math.max(r, g, b), min = Math.min(r, g, b), chroma = max - min;
+		if (chroma < 0.12 || max < 0.18) continue;
+		const hue = max === r ? ((g - b) / chroma + 6) % 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4;
+		const bin = bins[Math.floor(hue * 2) % 12], weight = chroma * chroma * max;
+		bin.weight += weight;
+		bin.x += Math.cos((hue / 6) * 2 * Math.PI) * weight;
+		bin.y += Math.sin((hue / 6) * 2 * Math.PI) * weight;
+		bin.s += (chroma / max) * weight;
+	}
+	const ranked = bins.filter((bin) => bin.weight > 0).sort((a, b) => b.weight - a.weight);
+	if (!ranked.length) return null;
+	// The second hue must differ from the first; a picture with one hue lends it a quieter neighbour.
+	const first = ranked[0];
+	const second = ranked.find((bin) => bin !== first && apart(angle(bin), angle(first)) > 40 && bin.weight > first.weight * 0.12) ?? first;
+	const tone = (bin: typeof first, lightness: number) => hsl(angle(bin), Math.min(0.9, Math.max(0.5, (bin.s / bin.weight) * 1.15)), lightness);
+	return [tone(first, 0.64), second === first ? hsl(angle(first) + 30, 0.45, 0.6) : tone(second, 0.6)];
+}
+
+const apart = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+const angle = (bin: { x: number; y: number }) => ((Math.atan2(bin.y, bin.x) * 180) / Math.PI + 360) % 360;
+function hsl(hue: number, saturation: number, lightness: number): string {
+	const k = (n: number) => (n + hue / 30) % 12;
+	const a = saturation * Math.min(lightness, 1 - lightness);
+	const f = (n: number) => lightness - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+	return `#${[f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`;
+}

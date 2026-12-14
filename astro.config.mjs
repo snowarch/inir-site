@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import sidebar from './src/sidebar.generated.json' with { type: 'json' };
 import { renameSync, rmSync } from 'node:fs';
 import docsMarkup from './src/lib/docs-markup.mjs';
+import { runsOn } from './src/lib/compositors.ts';
 
 // Kira's terms and privacy keep their addresses (/kira-bot/terms.html): the Discord developer portal links them, and
 // Astro would write them as folders.
@@ -33,7 +34,7 @@ export default defineConfig({
 		kiraPages,
 		starlight({
 			title: 'iNiR',
-			description: 'A complete desktop shell for Niri and Umbriel, built on Quickshell.',
+			description: `A desktop shell built on Quickshell. ${runsOn}`,
 			favicon: '/icon.svg',
 			logo: { dark: './src/assets/inir-mark-dark.svg', light: './src/assets/inir-mark-light.svg' },
 			social: [

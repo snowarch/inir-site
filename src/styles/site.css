@@ -73,6 +73,22 @@ h2 { font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.02e
 .copy:hover { color: var(--fg); background: var(--bg-3); }
 .copy.done { color: var(--accent); }
 
+/* Light around a picture, in the picture's own hues (lightOf in light.ts): the hero's screenshot and the chosen
+   family's desktop glow into the dark around them, as a cover lights its card. Light, never a panel fill: it sits
+   behind the picture, fades to nothing before the words and moves only when the picture changes. */
+@property --glow-a { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glow-b { syntax: '<color>'; inherits: true; initial-value: transparent; }
+.reel, .desk-pic { position: relative; isolation: isolate; transition: --glow-a 0.9s var(--ease), --glow-b 0.9s var(--ease); }
+.reel::before, .desk-pic::before {
+	content: ''; position: absolute; z-index: -1; pointer-events: none; filter: blur(64px); opacity: 0.75;
+	background: radial-gradient(55% 60% at 38% 62%, var(--glow-a), transparent 72%), radial-gradient(45% 55% at 74% 34%, var(--glow-b), transparent 72%);
+}
+/* In the hero the light gathers where the picture leaves, so its points come apart in their own colour. */
+.reel::before { inset: 0 -2% 6% 4%; background: radial-gradient(42% 62% at 22% 52%, var(--glow-a), transparent 74%), radial-gradient(50% 60% at 78% 70%, var(--glow-b), transparent 72%); }
+@media (max-width: 900px) { .reel::before { inset: -4% 0 8%; background: radial-gradient(70% 40% at 50% 22%, var(--glow-a), transparent 74%), radial-gradient(60% 50% at 60% 80%, var(--glow-b), transparent 72%); } }
+.desk-pic::before { inset: -5% -4% 4%; }
+@media (prefers-reduced-motion: reduce) { .reel, .desk-pic { transition: none; } }
+
 /* Hero: words left, iRiS screenshots taking turns right. The picture has no frame: it starts at the words' edge
    and leaves toward them (GlyphDissolve in light.ts, a mask without WebGL), so the two read as one row. */
 .hero.split > * + * { border-left: 0; }

@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro';
 import { day, hub, releases, version } from '../lib/data';
 import shots from '../shots.generated.json';
+import { listOf, runsOn } from '../lib/compositors';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const docs = (path = '') => `${base}docs/${path}`;
@@ -37,6 +38,9 @@ const families = (familyShots?.variants ?? []).map((variant) => ({
 	version: hub?.items.find((item) => item.id === variant.family)?.version,
 }));
 
+// The hero counts the families instead of naming a number twice.
+const count = ['no', 'one', 'two', 'three', 'four', 'five', 'six'][families.length] ?? String(families.length);
+
 const distros = [
 	{ id: 'archlinux', name: 'Arch', doc: 'install/' },
 	{ id: 'voidlinux', name: 'Void', doc: 'void/' },
@@ -59,14 +63,14 @@ const arrow = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M
 const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H11"/></svg>';
 ---
 
-<Site title="iNiR, a desktop shell for Wayland" description="iNiR is a complete desktop shell for Niri and Umbriel, with experimental Hyprland support, built on Quickshell.">
+<Site title="iNiR, a desktop shell for Wayland" description={`iNiR is a desktop shell built on Quickshell, in ${count} families. ${runsOn}`}>
 	<section class="row split hero">
 		<div class="pad">
 			{version && (
 				<a class="release tag" href={`${base}changelog/`}><b>v{version}</b>{iris && <span>iRiS {iris}</span>}{latest && <span>{day(latest.date)}</span>}</a>
 			)}
-			<h1>A desktop shell for Niri and Umbriel.</h1>
-			<p class="sub">Bar, dock, sidebars, lock screen and theming in one shell, set from Settings. Hyprland support is experimental.</p>
+			<h1>A desktop shell that comes in {count} families.</h1>
+			<p class="sub">{listOf(families.map((family) => family.name))}, each with its own design. {runsOn}</p>
 			<div class="cmd">
 				<code>{install.map((line) => <span class="ln"><span class="pr">$</span>{line}</span>)}</code>
 				<button type="button" class="copy" data-copy={install.join('\n')} aria-label="Copy the install commands" set:html={copy} />
@@ -181,7 +185,7 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 		<div class="pad">
 			<span class="lbl">Install</span>
 			<h2 id="install-title" style="margin-top: 14px">Run these in a terminal.</h2>
-			<p class="sub" style="margin-top: 8px">Setup asks what to install before it changes anything. Then restart and pick Niri, Umbriel or Hyprland at the login screen.</p>
+			<p class="sub" style="margin-top: 8px">Setup asks what to install before it changes anything. Then restart and pick the compositor you set up at the login screen.</p>
 			<div class="links"><a href={docs('install/')}>Install guide <Fragment set:html={arrow} /></a></div>
 		</div>
 		<div class="term">
@@ -192,7 +196,14 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 </Site>
 
 <script>
-	import { drawForm, drawLeaving, fit, motion } from '../lib/light';
+	import { drawForm, drawLeaving, fit, lightOf, motion } from '../lib/light';
+
+	// A picture's own hues light what stands around it: --glow-a and --glow-b on the element that frames it.
+	const glow = (el: HTMLElement, hues: [string, string] | null) => {
+		if (!hues) return;
+		el.style.setProperty('--glow-a', hues[0]);
+		el.style.setProperty('--glow-b', hues[1]);
+	};
 
 	const reduce = !motion();
 	const visible = (el: Element, then: () => void) => new IntersectionObserver((entries, seen) => {
@@ -243,6 +254,7 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 			shots[index].classList.add('on');
 			bars[index].classList.add('on');
 			if (from !== index) cross(from, index);
+			shots[index].decode().catch(() => {}).then(() => glow(reel, lightOf(shots[index])));
 			schedule();
 		};
 		const schedule = () => {
@@ -260,7 +272,7 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 		reel.addEventListener('pointerenter', () => { hovered = true; apply(); });
 		reel.addEventListener('pointerleave', () => { hovered = false; apply(); });
 		document.addEventListener('visibilitychange', () => { hidden = document.hidden; apply(); });
-		shots[0].decode().catch(() => {}).then(() => paint(index));
+		shots[0].decode().catch(() => {}).then(() => { paint(index); glow(reel, lightOf(shots[0])); });
 		new ResizeObserver(() => { if (lit && fit(canvas)) paint(index); }).observe(canvas);
 		if (reduce) reel.classList.add('paused');
 		shots[1].loading = 'eager';
@@ -275,15 +287,17 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 		const posters = [...looks.querySelectorAll<HTMLButtonElement>('.poster')];
 		const pics = [...looks.querySelectorAll<HTMLImageElement>('.desk-pic img')];
 		const legends = [...looks.querySelectorAll<HTMLElement>('.legend')];
-		// The shell's own defaults: the welcome's accent lifted to a light tone, its warmth the secondary colour.
-		const colours = { tint: '#6f8dff', warmth: '#9aa5c0', ground: '#050507' };
-		const state = posters.map(() => ({ wake: 0, goal: 0, lean: [0, 0] as [number, number], frame: 0 }));
+		// Each poster's form is lit by its family's own desktop: the two strongest hues of its picture. Until that
+		// picture is read, the welcome's defaults: its accent lifted to a light tone, its warmth the secondary colour.
+		const ground = '#050507';
+		const state = posters.map(() => ({ wake: 0, goal: 0, lean: [0, 0] as [number, number], frame: 0, tint: '#6f8dff', warmth: '#9aa5c0' }));
+		const desk = looks.querySelector<HTMLElement>('.desk')!;
 		let active = 0, ready = false;
 		const draw = (i: number) => {
 			const poster = posters[i], s = state[i];
 			const canvas = poster.querySelector('canvas')!;
 			fit(canvas);
-			poster.classList.toggle('lit', drawForm(canvas, { kind: poster.dataset.art!, wake: s.wake, lean: s.lean, ...colours }));
+			poster.classList.toggle('lit', drawForm(canvas, { kind: poster.dataset.art!, wake: s.wake, lean: s.lean, tint: s.tint, warmth: s.warmth, ground }));
 		};
 		// Wake eases in over 320ms and out over 460ms, as LightForm does; under reduced motion it is set at once.
 		const wake = (i: number, goal: number) => {
@@ -312,6 +326,7 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 			pics[i].removeAttribute('aria-hidden');
 			legends[i].hidden = false;
 			active = i;
+			glow(desk, [state[i].tint, state[i].warmth]);
 		};
 		posters.forEach((poster, i) => {
 			poster.addEventListener('click', () => choose(i));
@@ -328,7 +343,16 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 		visible(looks, () => {
 			ready = true;
 			posters.forEach((_, i) => draw(i));
-			pics.forEach((img) => (img.loading = 'eager'));
+			pics.forEach((img, i) => {
+				img.loading = 'eager';
+				img.decode().catch(() => {}).then(() => {
+					const hues = lightOf(img);
+					if (!hues) return;
+					[state[i].tint, state[i].warmth] = hues;
+					draw(i);
+					if (i === active) glow(desk, hues);
+				});
+			});
 		});
 		let sized = 0;
 		new ResizeObserver(() => {
