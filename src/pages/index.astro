@@ -65,10 +65,10 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 			{version && (
 				<a class="release tag" href={`${base}changelog/`}><b>v{version}</b>{iris && <span>iRiS {iris}</span>}{latest && <span>{day(latest.date)}</span>}</a>
 			)}
-			<h1>A desktop that feels like yours.</h1>
-			<p class="sub">For Niri and Umbriel, with experimental Hyprland support. Set up from one app, no config files.</p>
+			<h1>A desktop shell for Niri and Umbriel.</h1>
+			<p class="sub">Bar, dock, sidebars, lock screen and theming in one shell, set from Settings. Hyprland support is experimental.</p>
 			<div class="cmd">
-				<code><span class="pr">$</span>{install[0]}</code>
+				<code>{install.map((line) => <span class="ln"><span class="pr">$</span>{line}</span>)}</code>
 				<button type="button" class="copy" data-copy={install.join('\n')} aria-label="Copy the install commands" set:html={copy} />
 			</div>
 			<div class="links">
@@ -180,8 +180,8 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 	<section class="row split" id="install" aria-labelledby="install-title">
 		<div class="pad">
 			<span class="lbl">Install</span>
-			<h2 id="install-title" style="margin-top: 14px">Three commands.</h2>
-			<p class="sub" style="margin-top: 8px">Restart, then pick Niri, Umbriel or Hyprland at the login screen.</p>
+			<h2 id="install-title" style="margin-top: 14px">Run these in a terminal.</h2>
+			<p class="sub" style="margin-top: 8px">Setup asks what to install before it changes anything. Then restart and pick Niri, Umbriel or Hyprland at the login screen.</p>
 			<div class="links"><a href={docs('install/')}>Install guide <Fragment set:html={arrow} /></a></div>
 		</div>
 		<div class="term">
