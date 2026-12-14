@@ -40,18 +40,18 @@
 }
 ::selection { background: var(--sl-color-accent); color: var(--sl-color-black); }
 
-/* Header: the landing page's bar, mono uppercase links */
+/* Header: the landing page's bar, its links in plain words */
 header.header { border-bottom: 1px solid var(--sl-color-hairline) !important; backdrop-filter: blur(14px); }
 .site-title { gap: 9px; font-size: 0.875rem !important; font-weight: 600; letter-spacing: -0.01em; color: var(--sl-color-white) !important; }
 .site-title img { height: 20px; width: 20px; border-radius: 5px; }
 .site-links { gap: 0; margin-left: 1rem; }
-.site-links a { padding: 0 0.9rem; font: 500 0.72rem/var(--sl-nav-height) var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-color-gray-3); text-decoration: none; }
+.site-links a { padding: 0 0.9rem; font: 500 0.81rem/var(--sl-nav-height) var(--sans); color: var(--sl-color-gray-3); text-decoration: none; }
 .site-links a:hover { color: var(--sl-color-white); }
 .site-links a[aria-current] { color: var(--sl-color-white); box-shadow: inset 0 -2px var(--sl-color-accent); }
 site-search button[data-open-modal] { border-radius: 0; border-color: var(--sl-color-hairline-light); background: transparent; }
 
-/* Sidebar: mono group labels, the open page marked by an amber edge */
-.sidebar-content .group-label .large { font: 500 0.69rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sl-color-gray-4); }
+/* Sidebar: group labels in plain words, the open page marked by an amber edge */
+.sidebar-content .group-label .large { font: 500 0.86rem var(--sans); color: var(--sl-color-white); }
 .sidebar-content a { border-radius: 0; color: var(--sl-color-gray-3); font-size: 0.86rem; padding-block: 0.3rem; transition: color 0.2s; }
 .sidebar-content a:hover { color: var(--sl-color-white); }
 .sidebar-content a[aria-current='page'],
@@ -73,21 +73,21 @@ h1#_top { font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: v
 .sl-markdown-content :is(h2, h3, h4) { font-weight: 600; letter-spacing: -0.015em; color: var(--sl-color-white); }
 .sl-markdown-content h2 { margin-top: 3rem; }
 .sl-markdown-content :is(strong, b) { color: var(--sl-color-white); font-weight: 600; }
-.sl-markdown-content a { color: var(--sl-color-white); text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--sl-color-accent) 45%, transparent); }
-.sl-markdown-content a:hover { text-decoration-color: var(--sl-color-accent); }
+.sl-markdown-content a { color: var(--sl-color-white); text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; text-decoration-color: var(--sl-color-gray-4); }
+.sl-markdown-content a:hover { text-decoration-color: var(--sl-color-white); }
 .sl-markdown-content code:not(pre code) { padding: 0.12em 0.36em; border-radius: 3px; background: var(--sl-color-gray-6); color: var(--sl-color-white); font-size: 0.86em; }
 .sl-markdown-content kbd { padding: 0 0.4em; border: 1px solid var(--sl-color-gray-5); font: 0.8em/1.8 var(--mono); color: var(--sl-color-white); }
 .sl-markdown-content img { border: 1px solid var(--sl-color-hairline); }
 .sl-markdown-content :is(ul, ol) li::marker { color: var(--sl-color-gray-4); }
 .sl-markdown-content table { border-collapse: collapse; font-size: 0.94em; }
 .sl-markdown-content :is(th, td) { padding: 0.6rem 0.9rem 0.6rem 0; border: 0; border-bottom: 1px solid var(--sl-color-hairline); text-align: left; }
-.sl-markdown-content th { font: 500 0.69rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sl-color-gray-4); border-bottom-color: var(--sl-color-gray-5); }
+.sl-markdown-content th { font: 500 0.81rem var(--sans); color: var(--sl-color-gray-2); border-bottom-color: var(--sl-color-gray-5); }
 .sl-markdown-content tr { background: transparent !important; }
 /* Reference tables name a command or function first: it stays on one line, and keeps its case in a header. */
 .sl-markdown-content td:first-child code { white-space: nowrap; }
 .sl-markdown-content th code { text-transform: none; letter-spacing: 0; }
-.sl-markdown-content blockquote { border-inline-start: 2px solid var(--sl-color-accent); padding-inline-start: 1rem; color: var(--sl-color-gray-2); }
-.starlight-aside { border: 0; border-inline-start: 2px solid var(--sl-color-asides-border, var(--sl-color-accent)); background: var(--sl-color-gray-6); }
+.sl-markdown-content blockquote { border-inline-start: 2px solid var(--sl-color-gray-5); padding-inline-start: 1rem; color: var(--sl-color-gray-2); }
+.starlight-aside { border: 0; border-inline-start: 2px solid var(--sl-color-asides-border, var(--sl-color-gray-4)); background: var(--sl-color-gray-6); }
 .pagination-links a { border-radius: 0; box-shadow: none; }
 .pagination-links .link-title { font-size: 0.95rem; font-weight: 500; }
 /* The header's icons in grey like the landing page's, and no divider where the theme picker used to be */
@@ -102,7 +102,7 @@ h1#_top { font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: v
 /* Right rail: the page's sections on one hairline, the one being read lit white with an amber edge */
 .right-sidebar { border-inline-start-color: var(--sl-color-hairline) !important; }
 .right-sidebar-panel { padding-top: 2.5rem !important; }
-starlight-toc nav h2 { margin-bottom: 0.9rem !important; font: 500 0.69rem/1.2 var(--mono) !important; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sl-color-gray-4) !important; }
+starlight-toc nav h2 { margin-bottom: 0.9rem !important; font: 500 0.81rem/1.2 var(--sans) !important; color: var(--sl-color-white) !important; }
 starlight-toc nav > ul { border-inline-start: 1px solid var(--sl-color-hairline); }
 starlight-toc a {
 	margin-inline-start: -1px;
@@ -121,19 +121,19 @@ starlight-toc a[aria-current='true'] { color: var(--sl-color-white) !important; 
 /* Below 72rem the sections fold into a bar under the header */
 mobile-starlight-toc nav { border-bottom-color: var(--sl-color-hairline) !important; }
 mobile-starlight-toc :is(.toggle, .dropdown) { border-radius: 0 !important; border-color: var(--sl-color-hairline-light) !important; }
-mobile-starlight-toc .toggle { font: 500 0.69rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sl-color-gray-3); }
+mobile-starlight-toc .toggle { font: 500 0.81rem/1 var(--sans); color: var(--sl-color-gray-3); }
 mobile-starlight-toc .display-current { color: var(--sl-color-white); font-size: 0.85rem; }
 mobile-starlight-toc .dropdown a[aria-current='true'] { box-shadow: inset 2px 0 var(--sl-color-accent); }
 
 /* Headings: the anchor shows on hover, amber when pointed at */
 .sl-markdown-content .sl-anchor-link { color: var(--sl-color-gray-4); }
-.sl-markdown-content .sl-anchor-link:hover { color: var(--sl-color-accent); }
+.sl-markdown-content .sl-anchor-link:hover { color: var(--sl-color-white); }
 
 /* Previous and next as two cells of the grid */
 .pagination-links { gap: 0 !important; border: 1px solid var(--sl-color-hairline-light); }
 .pagination-links a { border: 0 !important; padding: 1rem 1.1rem !important; transition: background 0.2s; }
 .pagination-links a + a { border-inline-start: 1px solid var(--sl-color-hairline-light) !important; }
 .pagination-links a:hover { background: var(--sl-color-gray-6); }
-.pagination-links a > span { font: 500 0.69rem/1.6 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sl-color-gray-4); }
-.pagination-links a:hover .link-title { color: var(--sl-color-accent); }
+.pagination-links a > span { font: 500 0.81rem/1.6 var(--sans); color: var(--sl-color-gray-3); }
+.pagination-links a:hover .link-title { text-decoration: underline; text-decoration-color: var(--sl-color-gray-4); text-underline-offset: 0.22em; }
 .pagination-links .link-title { font-family: var(--sans); letter-spacing: -0.01em; text-transform: none; color: var(--sl-color-white); transition: color 0.2s; }

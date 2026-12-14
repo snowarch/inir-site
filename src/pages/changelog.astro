@@ -34,7 +34,7 @@ const grid = (release: { hero: string | null; highlights: Highlight[] }) => lead
 					<a class="ver" href={`#v${release.version}`}>{release.version}</a>
 					<span class="tag">{day(release.date)}</span>
 					{release.iris && <span class="tag iris">iRiS {release.iris}</span>}
-					{index === 0 && <span class="latest lbl"><i aria-hidden="true"></i>Latest</span>}
+					{index === 0 && <span class="latest lbl">Latest</span>}
 				</div>
 			</div>
 			<div class="body">

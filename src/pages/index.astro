@@ -32,6 +32,8 @@ const families = (familyShots?.variants ?? []).map((variant) => ({
 	line: about[variant.family]?.line,
 	doc: about[variant.family]?.doc ?? 'panel-families/',
 	src: `${familyShots.at}${variant.file}`,
+	// The form each family's welcome poster draws in light (its plugin.json "art").
+	art: ({ ii: 'bloom', iris: 'iris', nihil: 'eclipse', waffle: 'panes' } as Record<string, string>)[variant.family] ?? 'bloom',
 	version: hub?.items.find((item) => item.id === variant.family)?.version,
 }));
 
@@ -61,7 +63,7 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 	<section class="row split hero">
 		<div class="pad">
 			{version && (
-				<a class="release tag" href={`${base}changelog/`}><i aria-hidden="true"></i><b>v{version}</b>{iris && <span>iRiS {iris}</span>}{latest && <span>{day(latest.date)}</span>}</a>
+				<a class="release tag" href={`${base}changelog/`}><b>v{version}</b>{iris && <span>iRiS {iris}</span>}{latest && <span>{day(latest.date)}</span>}</a>
 			)}
 			<h1>A desktop that feels like yours.</h1>
 			<p class="sub">For Niri and Umbriel, with experimental Hyprland support. Set up from one app, no config files.</p>
@@ -76,6 +78,7 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 		</div>
 		<div class="reel" data-reel>
 			<div class="reel-stage">
+				<canvas aria-hidden="true"></canvas>
 				{reel.map((name, index) => (
 					<img {...shot(name)} sizes="(max-width: 900px) 94vw, 660px" width="1920" height="1080" alt={index === 0 ? 'The iNiR desktop' : ''}
 						class={index === 0 ? 'on' : undefined} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} />
@@ -92,14 +95,32 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 
 	<section class="row" aria-labelledby="families">
 		<div class="head"><span class="lbl" id="families">Families</span><a class="lbl" href={docs('panel-families/')}>How they differ <Fragment set:html={arrow} /></a></div>
-		<div class="cells fams">
-			{families.map((family) => (
-				<a class="fam" href={docs(family.doc)}>
-					<img src={family.src} width={familyShots.width} height={familyShots.height} alt={`iNiR, ${family.name} family`} loading="lazy" />
-					<p>{family.name}{family.version && <span class="tag">v{family.version}</span>}</p>
-					{family.line && <span class="line">{family.line}</span>}
-				</a>
-			))}
+		<div class="looks" data-looks>
+			<div class="desk">
+				<div class="desk-pic">
+					{families.map((family, index) => (
+						<img src={family.src} width={familyShots.width} height={familyShots.height} alt={`iNiR, ${family.name} family`}
+							class={index === 0 ? 'on' : undefined} aria-hidden={index === 0 ? undefined : 'true'} loading="lazy" />
+					))}
+				</div>
+				{families.map((family, index) => (
+					<div class="legend" hidden={index !== 0}>
+						<p><b>{family.name}</b>{family.version && <span class="tag">v{family.version}</span>}</p>
+						{family.line && <span class="line">{family.line}</span>}
+						<a href={docs(family.doc)}>{family.name} docs <Fragment set:html={arrow} /></a>
+					</div>
+				))}
+			</div>
+			<div class="posters" role="group" aria-label="Families">
+				{families.map((family, index) => (
+					<button type="button" class="poster" data-art={family.art} aria-pressed={index === 0 ? 'true' : 'false'}>
+						<canvas aria-hidden="true"></canvas>
+						<span class="name">{family.name}</span>
+						{family.version && <span class="tag">v{family.version}</span>}
+						<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" /><path d="m7.5 12.2 3 3 6-6.4" /></svg>
+					</button>
+				))}
+			</div>
 		</div>
 	</section>
 
@@ -171,18 +192,48 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 </Site>
 
 <script>
-	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	import { drawForm, drawLeaving, fit, motion } from '../lib/light';
+
+	const reduce = !motion();
+	const visible = (el: Element, then: () => void) => new IntersectionObserver((entries, seen) => {
+		if (!entries.some((e) => e.isIntersecting)) return;
+		seen.disconnect();
+		then();
+	}, { rootMargin: '50% 0px' }).observe(el);
 
 	// iRiS takes turns in the hero: a bar fills while a screenshot shows, the next fades in when it's full. Hover,
-	// focus or a hidden tab holds it; a bar jumps to its screenshot.
+	// focus or a hidden tab holds it; a bar jumps to its screenshot. The picture leaves toward the words as points of
+	// its own colours (GlyphDissolve); without WebGL 2 a plain fade does it, and the pictures stay as they are.
 	const reel = document.querySelector<HTMLElement>('[data-reel]');
 	if (reel) {
 		const shots = [...reel.querySelectorAll<HTMLImageElement>('.reel-stage img')];
 		const bars = [...reel.querySelectorAll<HTMLButtonElement>('.reel-bars button')];
+		const canvas = reel.querySelector<HTMLCanvasElement>('.reel-stage canvas')!;
 		const hold = 6000;
-		let index = 0, timer = 0, hovered = false, hidden = false;
+		// Beside the words it leaves left, toward them; on a phone the words are above it, so it leaves up.
+		const narrow = matchMedia('(max-width: 900px)');
+		const leave = () => narrow.matches ? { way: -90, start: 0.8, end: 1.02 } : { way: 180, start: 0.7, end: 1.02 };
+		let index = 0, timer = 0, frame = 0, hovered = false, hidden = false, lit = false;
 		reel.style.setProperty('--reel', `${hold}ms`);
+		const paint = (from: number, to = from, fade = 0) => {
+			fit(canvas);
+			lit = drawLeaving(canvas, [shots[from], shots[to]], { ...leave(), fade });
+			reel.classList.toggle('lit', lit);
+		};
+		// A turn crosses from one picture to the next in 0.9s, the time the fade takes without WebGL.
+		const cross = (from: number, to: number) => {
+			cancelAnimationFrame(frame);
+			if (!lit) return;
+			const began = performance.now();
+			const step = (now: number) => {
+				const t = Math.min(1, (now - began) / 900);
+				paint(from, to, 1 - Math.pow(1 - t, 3));
+				if (t < 1) frame = requestAnimationFrame(step);
+			};
+			shots[to].decode().catch(() => {}).then(() => (frame = requestAnimationFrame(step)));
+		};
 		const show = (next: number) => {
+			const from = index;
 			shots[index].classList.remove('on');
 			bars[index].classList.remove('on');
 			index = (next + shots.length) % shots.length;
@@ -191,6 +242,7 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 			void bars[index].offsetWidth;
 			shots[index].classList.add('on');
 			bars[index].classList.add('on');
+			if (from !== index) cross(from, index);
 			schedule();
 		};
 		const schedule = () => {
@@ -208,9 +260,82 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 		reel.addEventListener('pointerenter', () => { hovered = true; apply(); });
 		reel.addEventListener('pointerleave', () => { hovered = false; apply(); });
 		document.addEventListener('visibilitychange', () => { hidden = document.hidden; apply(); });
+		shots[0].decode().catch(() => {}).then(() => paint(index));
+		new ResizeObserver(() => { if (lit && fit(canvas)) paint(index); }).observe(canvas);
 		if (reduce) reel.classList.add('paused');
 		shots[1].loading = 'eager';
 		schedule();
+	}
+
+	// Families, as the welcome shows them: the chosen family's desktop, and a poster for each with its form in light.
+	// Pointing at, tabbing to or pressing a poster chooses it. A form wakes while the pointer is on it and leans toward
+	// it; it is drawn when that changes and stays still otherwise.
+	const looks = document.querySelector<HTMLElement>('[data-looks]');
+	if (looks) {
+		const posters = [...looks.querySelectorAll<HTMLButtonElement>('.poster')];
+		const pics = [...looks.querySelectorAll<HTMLImageElement>('.desk-pic img')];
+		const legends = [...looks.querySelectorAll<HTMLElement>('.legend')];
+		// The shell's own defaults: the welcome's accent lifted to a light tone, its warmth the secondary colour.
+		const colours = { tint: '#6f8dff', warmth: '#9aa5c0', ground: '#050507' };
+		const state = posters.map(() => ({ wake: 0, goal: 0, lean: [0, 0] as [number, number], frame: 0 }));
+		let active = 0, ready = false;
+		const draw = (i: number) => {
+			const poster = posters[i], s = state[i];
+			const canvas = poster.querySelector('canvas')!;
+			fit(canvas);
+			poster.classList.toggle('lit', drawForm(canvas, { kind: poster.dataset.art!, wake: s.wake, lean: s.lean, ...colours }));
+		};
+		// Wake eases in over 320ms and out over 460ms, as LightForm does; under reduced motion it is set at once.
+		const wake = (i: number, goal: number) => {
+			const s = state[i];
+			s.goal = goal;
+			cancelAnimationFrame(s.frame);
+			if (reduce || !ready) { s.wake = goal; if (!goal) s.lean = [0, 0]; if (ready) draw(i); return; }
+			const from = s.wake, began = performance.now(), span = goal > from ? 320 : 460;
+			const step = (now: number) => {
+				const t = Math.min(1, (now - began) / span);
+				s.wake = from + (goal - from) * (1 - Math.pow(1 - t, 3));
+				if (!goal) s.lean = [s.lean[0] * (1 - t), s.lean[1] * (1 - t)];
+				draw(i);
+				if (t < 1) s.frame = requestAnimationFrame(step);
+			};
+			s.frame = requestAnimationFrame(step);
+		};
+		const choose = (i: number) => {
+			if (i === active) return;
+			posters[active].setAttribute('aria-pressed', 'false');
+			pics[active].classList.remove('on');
+			pics[active].setAttribute('aria-hidden', 'true');
+			legends[active].hidden = true;
+			posters[i].setAttribute('aria-pressed', 'true');
+			pics[i].classList.add('on');
+			pics[i].removeAttribute('aria-hidden');
+			legends[i].hidden = false;
+			active = i;
+		};
+		posters.forEach((poster, i) => {
+			poster.addEventListener('click', () => choose(i));
+			poster.addEventListener('focus', () => choose(i));
+			poster.addEventListener('pointerenter', () => { choose(i); wake(i, 1); });
+			poster.addEventListener('pointerleave', () => wake(i, 0));
+			poster.addEventListener('pointermove', (event) => {
+				if (reduce || !ready) return;
+				const box = poster.getBoundingClientRect();
+				state[i].lean = [(event.clientX - box.left) / box.width - 0.5, (event.clientY - box.top) / box.height - 0.5];
+				if (state[i].wake === state[i].goal) draw(i);
+			});
+		});
+		visible(looks, () => {
+			ready = true;
+			posters.forEach((_, i) => draw(i));
+			pics.forEach((img) => (img.loading = 'eager'));
+		});
+		let sized = 0;
+		new ResizeObserver(() => {
+			if (!ready) return;
+			cancelAnimationFrame(sized);
+			sized = requestAnimationFrame(() => posters.forEach((_, i) => draw(i)));
+		}).observe(looks.querySelector('.posters')!);
 	}
 
 	// Inside: pointing at or tabbing to a name shows its screenshot.
@@ -233,10 +358,6 @@ const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5"
 			li.addEventListener('pointerenter', () => focus(i));
 			li.addEventListener('focusin', () => focus(i));
 		});
-		new IntersectionObserver((entries, seen) => {
-			if (!entries.some((e) => e.isIntersecting)) return;
-			seen.disconnect();
-			pics.forEach((img) => (img.loading = 'eager'));
-		}, { rootMargin: '50% 0px' }).observe(inside);
+		visible(inside, () => pics.forEach((img) => (img.loading = 'eager')));
 	}
 </script>

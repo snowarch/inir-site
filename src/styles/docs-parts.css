@@ -39,7 +39,7 @@
 .sl-markdown-content kbd.keys > i { font: 400 0.75em var(--mono); font-style: normal; color: var(--fg-3); }
 
 /* The family pick under a page's title: chosen once, kept for every page. */
-.fam-pick { display: none; align-items: center; gap: 0.75rem; margin-top: 1rem; font: 500 0.69rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); }
+.fam-pick { display: none; align-items: center; gap: 0.75rem; margin-top: 1rem; font: 500 0.81rem var(--sans); color: var(--fg-2); }
 main:has(.sl-markdown-content :is(li, p)[data-fam], .sl-markdown-content .sp) .fam-pick { display: flex; }
 .fam-pick div { display: flex; border: 1px solid var(--line-2); }
 .fam-pick button {
