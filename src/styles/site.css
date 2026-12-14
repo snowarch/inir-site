@@ -93,6 +93,7 @@ h2 { font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.02e
 .fam { padding: 16px; transition: background 0.2s; }
 .fam:hover { background: var(--bg-2); }
 .fam p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 12px; font-size: 13.5px; }
+.fam .line { display: block; margin-top: 4px; color: var(--fg-2); font-size: 13px; line-height: 1.5; }
 
 /* What's new */
 .news .pad { display: flex; flex-direction: column; gap: 14px; }
@@ -100,6 +101,7 @@ h2 { font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.02e
 .news .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .news .meta .iris { color: var(--accent); }
 .news .sum { color: var(--fg-2); font-size: 15px; max-width: 380px; }
+.news .pic { margin-top: auto; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line-2); }
 .hl li { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 20px; padding: 13px 20px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
 .hl li:last-child { border-bottom: 0; }
 .hl b { font-weight: 500; }
@@ -123,7 +125,10 @@ h2 { font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.02e
 
 /* Inside: names left, the focused one's screenshot right */
 .inside { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
-.inside ol { border-right: 1px solid var(--line); }
+.inside ol { display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+/* The names share the stage's height, so the list ends where the screenshot does. */
+.inside li { flex: 1 0 auto; display: flex; }
+.inside li a { flex: 1; min-height: 56px; height: auto; }
 .inside li a { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 20px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--fg-2); transition: color 0.2s, background 0.2s; }
 .inside li:last-child a { border-bottom: 0; }
 .inside li.on a { color: var(--fg); background: var(--bg-2); box-shadow: inset 2px 0 var(--accent); }
@@ -223,11 +228,14 @@ h2 { font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.02e
 	.term { padding: 28px 20px; }
 	.cells, .items { grid-template-columns: minmax(0, 1fr); }
 	.cells > * + * { border-left: 0; border-top: 1px solid var(--line); }
-	.runs { display: flex; flex-wrap: wrap; }
-	.runs a { flex: 1 0 25%; }
-	.runs a:nth-child(4n + 1) { border-left: 0; }
-	.runs a:nth-child(n + 5) { border-top: 1px solid var(--line); }
+	/* Families and distros slide sideways instead of stacking into a long column. */
+	.fams { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+	.fams > .fam { flex: 0 0 78%; scroll-snap-align: start; }
+	.fams > * + * { border-top: 0; border-left: 1px solid var(--line); }
+	.runs { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+	.runs a { flex: 0 0 92px; height: 96px; scroll-snap-align: start; }
 	.inside ol { border-right: 0; }
+	.cmd code { white-space: normal; overflow-wrap: anywhere; padding-block: 10px; }
 	.stage { display: none; }
 	.inside li.on a { box-shadow: none; background: none; color: var(--fg-2); }
 	.inside li .ic { opacity: 1; color: var(--fg-3); }
