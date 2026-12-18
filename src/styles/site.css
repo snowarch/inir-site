@@ -108,7 +108,18 @@ h2 { font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.02e
 .reel.lit .reel-stage img { visibility: hidden; transition: none; }
 .reel-foot { padding-left: 20px; }
 .reel-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.reel-bars { display: flex; gap: 6px; }
+.reel-toggle { display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: var(--fg-2); }
+.reel-toggle:hover, .reel-toggle:focus-visible { color: var(--accent); }
+.reel-toggle::before { content: ''; width: 9px; height: 12px; box-sizing: border-box; border-inline: 3px solid; }
+.reel-toggle.stopped::before { border: 6px solid transparent; border-left: 10px solid; width: 0; margin-left: 7px; }
+.reel-bars { display: flex; gap: 6px; min-width: 0; }
+.reel-foot .reel-name { margin-right: auto; white-space: nowrap; }
+@media (max-width: 460px) {
+	.reel-foot { gap: 7px; }
+	.reel-bars { gap: 4px; }
+	.reel-bars button { max-width: 5.1vw; }
+}
+@media (prefers-reduced-motion: reduce) { .reel-stage img { transition: none; } }
 .reel-bars button { position: relative; width: 28px; height: 14px; }
 .reel-bars button::before { content: ''; position: absolute; inset: 6px 0; background: var(--line-2); }
 .reel-bars button::after { content: ''; position: absolute; inset: 6px 0; background: var(--accent); transform: scaleX(0); transform-origin: left; }
