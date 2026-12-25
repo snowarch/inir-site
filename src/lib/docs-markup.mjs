@@ -3,7 +3,7 @@
 // comment becomes a picture of the real shell or the parts map (docs-previews.mjs).
 import { preview } from './docs-previews.mjs';
 
-const FAMILIES = { material: 'ii', 'material ii': 'ii', waffle: 'waffle', iris: 'iris' };
+const FAMILIES = { material: 'ii', 'material ii': 'ii', waffle: 'waffle', iris: 'iris', nihil: 'nihil' };
 const famOf = (word) => FAMILIES[String(word ?? '').trim().toLowerCase()] ?? null;
 
 const el = (tagName, properties, children = []) => ({ type: 'element', tagName, properties, children });
@@ -11,11 +11,11 @@ const text = (value) => ({ type: 'text', value });
 
 // "iRiS Settings › Island › Layout", "Settings › Wallpaper › Source (Material)". A segment ends at punctuation; a
 // trailing "(Waffle)" names the family instead of being part of the label. Plain "Settings" is Material's.
-const PATH = /(?:\b(Material|Waffle|iRiS) )?\bSettings((?: › [^›.,;:\n]+?)+)(?=$|[.,;:](?:\s|$)| › |\s*\n)/g;
+const PATH = /(?:\b(Material|Waffle|iRiS|NiHiL) )?\bSettings((?: › [^›.,;:\n]+?)+)(?=$|[.,;:](?:\s|$)| › |\s*\n)/g;
 function crumbs(head, rest) {
 	let segs = rest.split(' › ').slice(1).map((s) => s.trim());
 	let fam = famOf(head) ?? 'ii';
-	const last = segs.at(-1).match(/^(.*?)\s*\((Material|Waffle|iRiS)\)$/);
+	const last = segs.at(-1).match(/^(.*?)\s*\((Material|Waffle|iRiS|NiHiL)\)$/);
 	if (last) { segs[segs.length - 1] = last[1]; fam = famOf(last[2]); }
 	// An unclosed "(" belongs to the sentence, not the label.
 	segs = segs.map((s) => (s.split('(').length > s.split(')').length ? s.slice(0, s.indexOf('(')).trim() : s)).filter(Boolean);
@@ -82,7 +82,7 @@ function skipped(node, ctx) {
 }
 
 // "Material: ...", "**Waffle**: ...", "In iRiS, ..." at the start of a list item or paragraph: that line is one family's.
-const LEAD = /^\s*(?:In )?(Material(?: ii)?|Waffle|iRiS)\b(?: Settings)?\s*(?:\([^)]*\))?\s*[:,]/;
+const LEAD = /^\s*(?:In )?(Material(?: ii)?|Waffle|iRiS|NiHiL)\b(?: Settings)?\s*(?:\([^)]*\))?\s*[:,]/;
 
 function comment(value) {
 	const body = String(value ?? '').replace(/^\s*<!--|-->\s*$/g, '').trim();

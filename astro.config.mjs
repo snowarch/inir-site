@@ -36,13 +36,13 @@ export default defineConfig({
 			title: 'iNiR',
 			description: `A desktop shell built on Quickshell. ${runsOn}`,
 			favicon: '/icon.svg',
-			logo: { dark: './src/assets/inir-mark-dark.svg', light: './src/assets/inir-mark-light.svg' },
+			logo: { src: './src/assets/inir-mark.svg' },
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/snowarch/iNiR' },
 				{ icon: 'discord', label: 'Discord', href: 'https://discord.gg/pAPTfAhZUJ' },
 			],
-			customCss: ['@fontsource-variable/geist', '@fontsource-variable/geist-mono', './src/styles/tokens.css', './src/styles/theme.css', './src/styles/docs-parts.css'],
-			// The site's links in the header, always dark.
+			customCss: ['@fontsource-variable/archivo/wdth.css', '@fontsource-variable/geist-mono', './src/styles/tokens.css', './src/styles/theme.css', './src/styles/docs-parts.css'],
+			// The site's links in the header; light or dark as the system says.
 			components: {
 				Header: './src/components/docs/Header.astro',
 				ThemeProvider: './src/components/docs/ThemeProvider.astro',
@@ -51,11 +51,10 @@ export default defineConfig({
 			},
 			// Vitesse keeps code in muted greens and oranges; blocks take the page's colours and no fake window chrome.
 			expressiveCode: {
-				// The site is dark only; the light theme stays because Starlight's UI colours want a pair.
 				themes: ['vitesse-dark', 'vitesse-light'],
 				useStarlightUiThemeColors: true,
 				defaultProps: { frame: 'code' },
-				styleOverrides: { borderRadius: '0', borderColor: 'var(--sl-color-hairline-light)', codeFontFamily: 'var(--mono)', uiFontFamily: 'var(--mono)', frames: { frameBoxShadowCssValue: 'none' } },
+				styleOverrides: { borderRadius: '0', borderColor: 'transparent', codeFontFamily: 'var(--mono)', uiFontFamily: 'var(--mono)', frames: { frameBoxShadowCssValue: 'none' } },
 			},
 			sidebar,
 			lastUpdated: false,

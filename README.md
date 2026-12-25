@@ -8,10 +8,12 @@ https://inir.space.
 ## Where things live
 
 - **The pages** are `src/pages/`: the landing page, `/changelog` and `/hub`, all in `src/layouts/Site.astro` and
-  `src/styles/site.css` on the shared palette in `src/styles/tokens.css`: near black, hairlines and one amber
-  accent, Geist for text and Geist Mono for labels and commands. The mark is `src/assets/inir-mark-dark.svg` (and
-  `-light` for light backgrounds). Every picture is a real screenshot of the shell in `public/shots/` (the landing's
-  with a 960 wide copy); distro logos are in `public/distros/`.
+  `src/styles/site.css` on the tokens in `src/styles/tokens.css`. There are two surfaces: a ground, one flat colour with
+  black type, and paper, light or dark as the system says. On the landing each family's ground is the strongest hue of its
+  own screenshot, read at build time by `src/lib/ground.ts`; everywhere else it is the brand's amber. Archivo is the
+  site's typeface, Geist Mono is for commands, and each family's name is set in the typeface its desktop uses. Pictures
+  are real screenshots of the shell and come with the docs; a picture the build doesn't have is left out. The mark is
+  `src/assets/inir-mark.svg`.
 - **Versions and release notes** come from iNiR itself: `npm run sync` reads `VERSION` and every section of
   `CHANGELOG.md` beside `docs/` (a section's bold line names the iRiS version) and writes
   `src/release.generated.json`. The landing page, What's new and `/changelog` follow it, so a release shows up on
@@ -22,8 +24,8 @@ https://inir.space.
   in iNiR and in each family's folder of inir-hub (`docs/<id>`), and change with the code. `npm run sync` copies
   them in, turns wiki links into site links and builds the sidebar from each folder's `docs.json`. To fix a doc, edit it in iNiR; every page has an Edit link that goes there.
 - **The theme for the docs** is `src/styles/theme.css` on the same tokens, with four Starlight overrides in
-  `src/components/docs/`: the site's links in the header, one column with the page's sections under its title and the
-  family pick, and one dark look with no theme picker.
+  `src/components/docs/`: the site's links in the header, the family pick under a page's title, and light or dark from
+  the system with no theme picker.
 
 ## Run it
 
@@ -35,7 +37,8 @@ npm install
 npm run dev
 ```
 
-`npm run dev` reads `../inir/docs` by default. Point it elsewhere with `INIR_DOCS=/path/to/inir/docs`.
+`npm run dev` reads `../inir/docs` by default. For the families' pages and pictures too, add an inir-hub checkout:
+`INIR_DOCS='../inir/docs:../inir-hub/docs/*' npm run dev`.
 `npm run build` writes the site to `dist/`.
 
 ## Deploying

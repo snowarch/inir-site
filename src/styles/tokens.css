@@ -1,17 +1,22 @@
-/* One palette for the landing page, /changelog, /hub and the docs: near black, greys, hairlines and one amber
-   accent where something has focus. Geist for text, Geist Mono for labels, versions and commands. */
+/* Colour is for looking, paper for reading. A ground is a full field of one colour with black type on it: the brand's
+   amber, or the colour of the picture it carries (lib/ground.ts). Everything that is read sits on white or black
+   paper, by the system's scheme. Archivo for the site, Geist Mono for commands. */
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #ffb224; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #140f04; }
 :root {
-	--bg: #0a0a0a;
-	--bg-2: #0f0f0f;
-	--bg-3: #171717;
-	--fg: #ededed;
-	--fg-2: #a0a0a0;
-	--fg-3: #7c7c7c;
-	--line: #1f1f1f;
-	--line-2: #2b2b2b;
-	--accent: #ffb224;
-	--accent-ink: #0a0a0a;
-	--sans: 'Geist Variable', 'Geist', system-ui, sans-serif;
+	--ground: #ffb224;
+	--ink: #140f04;
+	--bg: light-dark(#ffffff, #101010);
+	--bg-2: light-dark(#f4f4f4, #181818);
+	--bg-3: light-dark(#ececec, #222222);
+	--fg: light-dark(#111111, #f2f2f2);
+	--fg-2: light-dark(#4c4c4c, #b0b0b0);
+	--fg-3: light-dark(#6b6b6b, #8a8a8a);
+	--line: light-dark(#dedede, #2a2a2a);
+	--line-2: light-dark(#c4c4c4, #3a3a3a);
+	/* The amber as a line or a focus ring: deep enough to see on white. */
+	--accent: light-dark(#a86400, #ffb224);
+	--sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
 	--mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
-	--ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+	--ease: cubic-bezier(0.3, 0.7, 0.1, 1);
 }

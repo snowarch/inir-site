@@ -1,406 +1,164 @@
 ---
+import '@fontsource-variable/gabarito';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/montserrat';
+import '@fontsource-variable/noto-sans';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import Site from '../layouts/Site.astro';
 import { day, hub, releases, version } from '../lib/data';
+import { groundOf } from '../lib/ground';
 import shots from '../shots.generated.json';
-import { listOf, runsOn } from '../lib/compositors';
+import { compositors, listOf, runsOn } from '../lib/compositors';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const docs = (path = '') => `${base}docs/${path}`;
-// Screenshots ship at 1920 wide with a 960 wide copy beside them (name-960.webp).
-const shot = (name: string) => ({
-	src: `${base}shots/${name}.webp`,
-	srcset: `${base}shots/${name}-960.webp 960w, ${base}shots/${name}.webp 1920w`,
-});
 const install = ['git clone https://github.com/snowarch/inir.git', 'cd inir', './setup install'];
 const latest = releases[0];
-// Before 3.0 a release named its iRiS version; families carry their own in the Hub since.
-const iris = latest?.iris;
 
-// The hero takes turns through iRiS as the latest release shows it.
-// The README's pictures and the last release's, every family and what is new.
-const reel = ['readme-hero', '3.1-glyphs', 'readme-iris', 'readme-material', 'readme-waffle', '3.1-compositor', '3.1-radio'];
+// Pictures come with the docs, made from the real shell (sync-docs.mjs). One the build doesn't have is left out.
+type Plate = { src: string; title: string; doc: string };
+const here = (plates: Plate[]) => plates.filter((plate) => existsSync(join(process.cwd(), 'public', plate.src)));
+const plate = (src: string, title: string, doc: string): Plate => ({ src: `docs-media/${src}.webp`, title, doc });
 
-const familyShots = shots.families;
-// One line on what sets each family apart, from docs/PANEL_FAMILIES.md, and its own docs page.
-const about: Record<string, { line: string; doc: string }> = {
-	ii: { line: 'The default. A bar on any edge, two sidebars, a dock and the overview.', doc: 'material/' },
-	waffle: { line: 'A taskbar with Start Menu and Action Center, laid out like Windows 11.', doc: 'waffle/' },
-	iris: { line: 'One Island on a screen edge that grows into whatever you open.', doc: 'iris/' },
-	nihil: { line: 'A floating glass bar and one dashboard with every page beside it.', doc: 'nihil/' },
+// What each family is, from docs/PANEL_FAMILIES.md; `at` is the part of its picture a spine shows.
+const about: Record<string, { line: string; doc: string; at: number; plates: Plate[] }> = {
+	ii: {
+		line: 'The default. A bar on any edge, two sidebars, a dock and the overview.', doc: 'material/', at: 0.66,
+		plates: [plate('ii/shots/material-sidebars-right', 'Right sidebar', 'material/'), plate('inir/shots/settings-material', 'Settings', 'config-system/'), plate('ii/shots/material-bar-vertical', 'The bar on a side', 'material/')],
+	},
+	waffle: {
+		line: 'A taskbar with Start, Action Center and Notification Center, laid out like Windows 11.', doc: 'waffle/', at: 0.6,
+		plates: [plate('waffle/shots/waffle-start-left', 'Start', 'waffle/'), plate('waffle/shots/waffle-panels-action', 'Action Center', 'waffle/'), plate('inir/shots/settings-waffle', 'Settings', 'config-system/')],
+	},
+	iris: {
+		line: 'One Island on a screen edge that grows into whatever you open.', doc: 'iris/', at: 0.5,
+		plates: [plate('inir/shots/readme-hero', 'The Island, open on music', 'iris/'), plate('inir/shots/settings-iris', 'Settings', 'config-system/'), plate('iris/shots/iris-dock-left', 'The Dock on the left', 'iris/')],
+	},
+	nihil: {
+		line: 'A floating glass bar and one dashboard with every page beside it.', doc: 'nihil/', at: 0.42,
+		plates: [plate('nihil/shots/nihil-dashboard-today', 'Dashboard, Today', 'nihil/'), plate('nihil/shots/nihil-dashboard-media', 'Dashboard, Media', 'nihil/'), plate('inir/shots/settings-nihil', 'Settings', 'config-system/')],
+	},
 };
-const families = (familyShots?.variants ?? []).map((variant) => ({
-	name: variant.family === 'ii' ? 'Material ii' : variant.label,
-	line: about[variant.family]?.line,
-	doc: about[variant.family]?.doc ?? 'panel-families/',
-	src: `${familyShots.at}${variant.file}`,
-	// The form each family's welcome poster draws in light (its plugin.json "art").
-	art: ({ ii: 'bloom', iris: 'iris', nihil: 'eclipse', waffle: 'panes' } as Record<string, string>)[variant.family] ?? 'bloom',
+const pictures = shots.families;
+const families = await Promise.all((pictures?.variants ?? []).filter((variant) => about[variant.family]).map(async (variant) => ({
+	id: variant.family,
+	name: variant.label,
+	...about[variant.family],
+	plates: here(about[variant.family].plates),
+	src: `${pictures.at}${variant.file}`,
+	ground: await groundOf(`${pictures.at}${variant.file}`.slice(base.length - 1)),
 	version: hub?.items.find((item) => item.id === variant.family)?.version,
-}));
-
-// The hero counts the families instead of naming a number twice.
+})));
 const count = ['no', 'one', 'two', 'three', 'four', 'five', 'six'][families.length] ?? String(families.length);
+// Opening a spine gives the page that family's colour.
+const grounds = families.map((family) => `body:has(#f-${family.id}:checked) { ${family.ground} } .cover:has(#f-${family.id}:checked) .fam-${family.id} { display: block }`).join('\n');
+
+const shared = here([
+	plate('inir/shots/readme-edit', 'Desktop widgets', 'desktop-items/'),
+	plate('inir/shots/notifications-popups', 'Colours from the wallpaper', 'theming-presets/'),
+	plate('inir/shots/readme-lock', 'Lock screen', 'customize/'),
+]);
+const plugins = (hub?.items ?? []).filter((item) => item.kind !== 'family');
+const popular = plugins.filter((item) => item.preview).sort((a, b) => (b.installs ?? 0) - (a.installs ?? 0)).slice(0, 4);
 
 const distros = [
-	{ id: 'archlinux', name: 'Arch', doc: 'install/' },
-	{ id: 'voidlinux', name: 'Void', doc: 'void/' },
-	{ id: 'aerynos', name: 'AerynOS', doc: 'install/#aerynos' },
-	{ id: 'fedora', name: 'Fedora', doc: 'install/' },
-	{ id: 'debian', name: 'Debian', doc: 'install/' },
-	{ id: 'ubuntu', name: 'Ubuntu', doc: 'install/' },
-	{ id: 'nixos', name: 'NixOS', doc: 'nixos/' },
+	{ name: 'Arch', doc: 'install/' }, { name: 'Fedora', doc: 'install/' }, { name: 'Debian', doc: 'install/' }, { name: 'Ubuntu', doc: 'install/' },
+	{ name: 'Void', doc: 'void/' }, { name: 'AerynOS', doc: 'install/#aerynos' }, { name: 'NixOS', doc: 'nixos/' },
 ];
-
-const features = [
-	{ shot: 'material-2', title: 'Settings app', doc: 'config-system/' },
-	{ shot: 'iris-card', title: 'Wallpaper colour', doc: 'theming-presets/' },
-	{ shot: 'waffle-2', title: 'Quick settings', doc: 'panel-families/' },
-	{ shot: 'material-3', title: 'Sidebars', doc: 'panel-families/' },
-	{ shot: 'material-4', title: 'Desktop widgets', doc: 'desktop-items/' },
-	{ shot: 'iris-light', title: 'Light and dark', doc: 'theming-presets/' },
-];
-const arrow = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8M8.5 4.5 12 8l-3.5 3.5"/></svg>';
-const copy = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H11"/></svg>';
 ---
 
-<Site title="iNiR, a desktop shell for Wayland" description={`iNiR is a desktop shell built on Quickshell, in ${count} families. ${runsOn}`}>
-	<section class="row split hero">
-		<div class="pad">
-			{version && (
-				<a class="release tag" href={`${base}changelog/`}><b>v{version}</b>{iris && <span>iRiS {iris}</span>}{latest && <span>{day(latest.date)}</span>}</a>
-			)}
-			<h1>A desktop shell that comes in {count} families.</h1>
-			<p class="sub">{listOf(families.map((family) => family.name))}, each with its own design. {runsOn}</p>
+<Site title="iNiR, a Linux desktop shell" description={`iNiR is a desktop shell built on Quickshell, in ${count} designs. ${runsOn}`}>
+	<style is:inline set:html={grounds}></style>
+	<section class="cover ground">
+		<div class="lead">
+			<h1>A Linux desktop shell in {count} designs</h1>
 			<div class="cmd">
-				<code>{install.map((line) => <span class="ln"><span class="pr">$</span>{line}</span>)}</code>
-				<button type="button" class="copy" data-copy={install.join('\n')} aria-label="Copy the install commands" set:html={copy} />
-			</div>
-			<div class="links">
-				<a href={docs('install/')}>Install guide <Fragment set:html={arrow} /></a>
-				<a href={docs()}>Docs <Fragment set:html={arrow} /></a>
+				<code>{install.map((line) => <span class="ln">{line}</span>)}</code>
+				<button type="button" class="copy" data-copy={install.join('\n')} aria-label="Copy the install commands">Copy</button>
 			</div>
 		</div>
-		<div class="reel" data-reel>
-			<div class="reel-stage">
-				<canvas aria-hidden="true"></canvas>
-				{reel.map((name, index) => (
-					<img {...shot(name)} sizes="(max-width: 900px) 94vw, 660px" width="1920" height="1080" alt={index === 0 ? 'The iNiR desktop' : ''}
-						class={index === 0 ? 'on' : undefined} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} />
-				))}
-			</div>
-			<div class="reel-foot">
-				<span class="tag reel-name">iRiS{iris && ` ${iris}`}</span>
-				<button class="reel-toggle" type="button" aria-label="Pause slideshow" title="Pause slideshow"></button>
-				<div class="reel-bars">
-					{reel.map((_, index) => <button type="button" aria-label={`Screenshot ${index + 1}`} class={index === 0 ? 'on' : undefined}></button>)}
-				</div>
-			</div>
+		<fieldset class="shelf">
+			<legend class="sr">Family</legend>
+			{families.map((family, index) => (
+				<label class="book" style={`--at: ${family.at}`}>
+					<input type="radio" name="family" id={`f-${family.id}`} checked={index === 0} autocomplete="off" />
+					<span class={`name face-${family.id}`}>{family.name}</span>
+					<span class="window"><img src={family.src} width={pictures.width} height={pictures.height} alt="" fetchpriority={index === 0 ? 'high' : 'auto'} /></span>
+				</label>
+			))}
+		</fieldset>
+		<div class="under">
+			{families.map((family) => <p class={`fam fam-${family.id}`}>{family.name} {family.version} · <a class="link" href={docs(family.doc)}>Docs</a></p>)}
+			<p>{runsOn}</p>
+			{version && latest && <p><a class="link" href={`${base}changelog/`}>iNiR {version}</a>, {day(latest.date)}</p>}
 		</div>
 	</section>
 
-	<section class="row" aria-labelledby="families">
-		<div class="head"><span class="lbl" id="families">Families</span><a class="lbl" href={docs('panel-families/')}>How they differ <Fragment set:html={arrow} /></a></div>
-		<div class="looks" data-looks>
-			<div class="desk">
-				<div class="desk-pic">
-					{families.map((family, index) => (
-						<img src={family.src} width={familyShots.width} height={familyShots.height} alt={`iNiR, ${family.name} family`}
-							class={index === 0 ? 'on' : undefined} aria-hidden={index === 0 ? undefined : 'true'} loading="lazy" />
-					))}
-				</div>
-				{families.map((family, index) => (
-					<div class="legend" hidden={index !== 0}>
-						<p><b>{family.name}</b>{family.version && <span class="tag">v{family.version}</span>}</p>
-						{family.line && <span class="line">{family.line}</span>}
-						<a href={docs(family.doc)}>{family.name} docs <Fragment set:html={arrow} /></a>
-					</div>
+	{families.map((family, index) => (
+		<section class="spread ground" style={family.ground} aria-labelledby={`name-${family.id}`}>
+			<header>
+				<h2 id={`name-${family.id}`} class={`face-${family.id}`}>{family.name}</h2>
+				<p>{family.line} <a class="link" href={docs(family.doc)}>{family.name} docs</a></p>
+			</header>
+			<div class:list={['plates', index % 2 && 'flip']}>
+				{family.plates.map((plate) => (
+					<figure>
+						<a href={docs(plate.doc)}><img src={`${base}${plate.src}`} width="1600" height="900" alt={`${family.name}: ${plate.title}`} loading="lazy" decoding="async" /></a>
+						<figcaption>{plate.title}</figcaption>
+					</figure>
 				))}
 			</div>
-			<div class="posters" role="group" aria-label="Families">
-				{families.map((family, index) => (
-					<button type="button" class="poster" data-art={family.art} aria-pressed={index === 0 ? 'true' : 'false'}>
-						<canvas aria-hidden="true"></canvas>
-						<span class="name">{family.name}</span>
-						{family.version && <span class="tag">v{family.version}</span>}
-						<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" /><path d="m7.5 12.2 3 3 6-6.4" /></svg>
-					</button>
-				))}
-			</div>
-		</div>
-	</section>
-
-	{latest && (
-		<section class="row news" aria-labelledby="news">
-			<div class="head"><span class="lbl" id="news">What's new</span><a class="lbl" href={`${base}changelog/`}>Changelog <Fragment set:html={arrow} /></a></div>
-			<div class="split">
-				<div class="pad">
-					<span class="ver">{latest.version}</span>
-					<div class="meta tag">{latest.iris && <span class="iris">iRiS {latest.iris}</span>}<span>{day(latest.date)}</span></div>
-					{latest.summary && <p class="sum">{latest.summary}</p>}
-					{latest.hero && <img class="pic" src={`${base}${latest.hero.replace(/^\//, '')}`} width="1920" height="1080" alt={`iNiR ${latest.version}`} loading="lazy" decoding="async" />}
-				</div>
-				<ul class="hl">
-					{[...latest.added, ...latest.changed, ...latest.fixed].slice(0, 6).map((item) => <li>{item.name && <b>{item.name}</b>}<span>{item.text}</span></li>)}
-				</ul>
-			</div>
-			{releases.length > 1 && (
-				<div class="past">
-					{releases.slice(1, 3).map((release) => (
-						<a href={`${base}changelog/#v${release.version}`}>
-							<span class="v"><b>{release.version}</b><span class="tag">{release.iris && `iRiS ${release.iris} · `}{day(release.date)}</span></span>
-							{(release.summary ?? release.added[0]?.text) && <p>{release.summary ?? release.added[0]?.text}</p>}
-						</a>
-					))}
-				</div>
-			)}
 		</section>
-	)}
+	))}
 
-	<section class="row" aria-labelledby="runs">
-		<div class="head"><span class="lbl" id="runs">Runs on</span></div>
-		<div class="runs">
-			{distros.map((distro) => (
-				<a href={docs(distro.doc)}><i class="di" style={`--icon: url(${base}distros/${distro.id}.svg)`} aria-hidden="true"></i>{distro.name}</a>
+	<section class="paper" aria-labelledby="shared">
+		<div class="top"><h2 id="shared">In all {count}</h2><a class="link" href={docs('panel-families/')}>How they differ</a></div>
+		<div class="trio">
+			{shared.map((plate) => (
+				<a href={docs(plate.doc)}><figure><img src={`${base}${plate.src}`} width="1600" height="900" alt="" loading="lazy" decoding="async" /><figcaption><b>{plate.title}</b></figcaption></figure></a>
 			))}
 		</div>
 	</section>
 
-	<section class="row" aria-labelledby="inside">
-		<div class="head"><span class="lbl" id="inside">Inside</span></div>
-		<div class="inside" data-inside>
-			<ol>
-				{features.map((feature, index) => (
-					<li class={index === 0 ? 'on' : undefined}><a href={docs(feature.doc)}>{feature.title}<Fragment set:html={arrow} /></a></li>
-				))}
-			</ol>
-			<div class="stage">
-				{features.map((feature, index) => (
-					<img {...shot(feature.shot)} sizes="760px" width="1920" height="1080" alt={feature.title}
-						class={index === 0 ? 'on' : undefined} aria-hidden={index === 0 ? undefined : 'true'} loading="lazy" />
+	{latest && (
+		<section class="paper" aria-labelledby="news">
+			<div class="top"><h2 id="news" class="num">{latest.version}</h2><p class="when">{day(latest.date)} · <a class="link" href={`${base}changelog/`}>Changelog</a></p></div>
+			<div class="issue">
+				{latest.hero && <img src={latest.hero} width="1920" height="1080" alt={`iNiR ${latest.version}`} loading="lazy" decoding="async" />}
+				<div>
+					{latest.summary && <p class="sum">{latest.summary}</p>}
+					<ul>{[...latest.added, ...latest.changed, ...latest.fixed].slice(0, 6).map((item) => <li>{item.name && <b>{item.name}. </b>}{item.text}</li>)}</ul>
+				</div>
+				<div class="past">
+					{releases.slice(1, 3).map((release) => (
+						<a href={`${base}changelog/#v${release.version}`}><b>{release.version}</b> <span class="when">{day(release.date)}</span><p>{release.summary ?? release.added[0]?.text}</p></a>
+					))}
+				</div>
+			</div>
+		</section>
+	)}
+
+	{popular.length > 0 && (
+		<section class="paper" aria-labelledby="hub">
+			<div class="top"><h2 id="hub">Hub</h2><a class="link" href={`${base}hub/`}>All {plugins.length} plugins</a></div>
+			<div class="trio four">
+				{popular.map((item) => (
+					<a href={`${base}hub/#${item.id}`}><figure><img src={`${base}hub/${item.preview}`} alt="" loading="lazy" decoding="async" /><figcaption><b>{item.name}</b> <span>{item.authors?.join(', ')}</span></figcaption></figure></a>
 				))}
 			</div>
-		</div>
-	</section>
+		</section>
+	)}
 
-	<section class="row split" id="install" aria-labelledby="install-title">
-		<div class="pad">
-			<span class="lbl">Install</span>
-			<h2 id="install-title" style="margin-top: 14px">Run these in a terminal.</h2>
-			<p class="sub" style="margin-top: 8px">Setup asks what to install before it changes anything. Then restart and pick the compositor you set up at the login screen.</p>
-			<div class="links"><a href={docs('install/')}>Install guide <Fragment set:html={arrow} /></a></div>
+	<section class="install ground" id="install" aria-labelledby="install-title">
+		<div>
+			<h2 id="install-title">Install</h2>
+			<div class="cmd">
+				<code>{install.map((line) => <span class="ln">{line}</span>)}</code>
+				<button type="button" class="copy" data-copy={install.join('\n')}>Copy</button>
+			</div>
+			<p>Setup asks what to install before it changes anything. Then restart and pick {listOf(compositors.filter((c) => !c.experimental).map((c) => c.name)).replace(' and ', ' or ')} at the login screen. <a class="link" href={docs('install/')}>Install guide</a></p>
 		</div>
-		<div class="term">
-			<button type="button" class="copy" data-copy={install.join('\n')}><Fragment set:html={copy} /><span>Copy</span></button>
-			<pre>{install.map((line) => <><span class="pr">$</span>{line}{'\n'}</>)}</pre>
-		</div>
+		<div class="distros">{distros.map((distro) => <a href={docs(distro.doc)}>{distro.name}</a>)}</div>
 	</section>
 </Site>
-
-<script>
-	import { drawForm, drawLeaving, fit, lightOf, motion } from '../lib/light';
-
-	// A picture's own hues light what stands around it: --glow-a and --glow-b on the element that frames it.
-	const glow = (el: HTMLElement, hues: [string, string] | null) => {
-		if (!hues) return;
-		el.style.setProperty('--glow-a', hues[0]);
-		el.style.setProperty('--glow-b', hues[1]);
-	};
-
-	const reduce = !motion();
-	const visible = (el: Element, then: () => void) => new IntersectionObserver((entries, seen) => {
-		if (!entries.some((e) => e.isIntersecting)) return;
-		seen.disconnect();
-		then();
-	}, { rootMargin: '50% 0px' }).observe(el);
-
-	// iRiS takes turns in the hero: a bar fills while a screenshot shows, the next fades in when it's full. Hover,
-	// focus or a hidden tab holds it; a bar jumps to its screenshot. The picture leaves toward the words as points of
-	// its own colours (GlyphDissolve); without WebGL 2 a plain fade does it, and the pictures stay as they are.
-	const reel = document.querySelector<HTMLElement>('[data-reel]');
-	if (reel) {
-		const shots = [...reel.querySelectorAll<HTMLImageElement>('.reel-stage img')];
-		const bars = [...reel.querySelectorAll<HTMLButtonElement>('.reel-bars button')];
-		const canvas = reel.querySelector<HTMLCanvasElement>('.reel-stage canvas')!;
-		const hold = 6000;
-		// Beside the words it leaves left, toward them; on a phone the words are above it, so it leaves up.
-		const narrow = matchMedia('(max-width: 900px)');
-		const leave = () => narrow.matches ? { way: -90, start: 0.8, end: 1.02 } : { way: 180, start: 0.7, end: 1.02 };
-		const toggle = reel.querySelector<HTMLButtonElement>('.reel-toggle')!;
-		const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-		let index = 0, timer = 0, frame = 0, turn = 0;
-		let hovered = false, inView = false, stopped = reduced.matches, lit = false;
-		const visibleHere = () => inView && !document.hidden;
-		reel.style.setProperty('--reel', `${hold}ms`);
-		const paint = (from: number, to = from, fade = 0) => {
-			fit(canvas);
-			lit = drawLeaving(canvas, [shots[from], shots[to]], { ...leave(), fade });
-			reel.classList.toggle('lit', lit);
-		};
-		// A turn crosses from one picture to the next in 0.9s, the time the fade takes without WebGL.
-		const render = async (from: number, to: number) => {
-			const ticket = ++turn;
-			cancelAnimationFrame(frame);
-			if (!visibleHere()) return;
-			try { await shots[to].decode(); } catch { return; }
-			if (turn !== ticket || !visibleHere()) return;
-			glow(reel, lightOf(shots[to]));
-			if (!lit || from === to || reduced.matches) {
-				paint(to);
-				return;
-			}
-			const began = performance.now();
-			const step = (now: number) => {
-				const t = Math.min(1, Math.max(0, now - began) / 900);
-				paint(from, to, 1 - Math.pow(1 - t, 3));
-				if (t < 1) frame = requestAnimationFrame(step);
-			};
-			frame = requestAnimationFrame(step);
-		};
-		const schedule = () => {
-			clearTimeout(timer);
-			const held = stopped || hovered || !visibleHere();
-			reel.classList.toggle('paused', held);
-			toggle.classList.toggle('stopped', stopped);
-			toggle.title = stopped ? 'Play slideshow' : 'Pause slideshow';
-			toggle.setAttribute('aria-label', toggle.title);
-			if (held) return;
-			shots[(index + 1) % shots.length].loading = 'eager';
-			bars[index].classList.remove('on');
-			void bars[index].offsetWidth;
-			bars[index].classList.add('on');
-			timer = window.setTimeout(() => show((index + 1) % shots.length), hold);
-		};
-		const show = (next: number) => {
-			const from = index;
-			index = next;
-			bars.forEach((bar, i) => {
-				bar.classList.toggle('on', i === next);
-				bar.setAttribute('aria-current', String(i === next));
-				shots[i].classList.toggle('on', i === next);
-			});
-			void render(from, next);
-			schedule();
-		};
-		bars.forEach((bar, i) => bar.addEventListener('click', () => show(i)));
-		toggle.addEventListener('click', () => { stopped = !stopped; schedule(); });
-		reel.addEventListener('focusin', e => {
-			if ((e.target as Element).matches(':focus-visible')) { stopped = true; schedule(); }
-		});
-		reel.addEventListener('mouseenter', () => { hovered = true; schedule(); });
-		reel.addEventListener('mouseleave', () => { hovered = false; schedule(); });
-		document.addEventListener('visibilitychange', () => show(index));
-		reduced.addEventListener('change', e => { if (e.matches) { stopped = true; show(index); } });
-		new IntersectionObserver(([entry]) => {
-			inView = entry.isIntersecting;
-			show(index);
-		}).observe(reel);
-		new ResizeObserver(() => { if (lit && visibleHere() && fit(canvas)) paint(index); }).observe(canvas);
-		show(0);
-	}
-
-	// Families, as the welcome shows them: the chosen family's desktop, and a poster for each with its form in light.
-	// Pointing at, tabbing to or pressing a poster chooses it. A form wakes while the pointer is on it and leans toward
-	// it; it is drawn when that changes and stays still otherwise.
-	const looks = document.querySelector<HTMLElement>('[data-looks]');
-	if (looks) {
-		const posters = [...looks.querySelectorAll<HTMLButtonElement>('.poster')];
-		const pics = [...looks.querySelectorAll<HTMLImageElement>('.desk-pic img')];
-		const legends = [...looks.querySelectorAll<HTMLElement>('.legend')];
-		// Each poster's form is lit by its family's own desktop: the two strongest hues of its picture. Until that
-		// picture is read, the welcome's defaults: its accent lifted to a light tone, its warmth the secondary colour.
-		const ground = '#050507';
-		const state = posters.map(() => ({ wake: 0, goal: 0, lean: [0, 0] as [number, number], frame: 0, tint: '#6f8dff', warmth: '#9aa5c0' }));
-		const desk = looks.querySelector<HTMLElement>('.desk')!;
-		let active = 0, ready = false;
-		const draw = (i: number) => {
-			const poster = posters[i], s = state[i];
-			const canvas = poster.querySelector('canvas')!;
-			fit(canvas);
-			poster.classList.toggle('lit', drawForm(canvas, { kind: poster.dataset.art!, wake: s.wake, lean: s.lean, tint: s.tint, warmth: s.warmth, ground }));
-		};
-		// Wake eases in over 320ms and out over 460ms, as LightForm does; under reduced motion it is set at once.
-		const wake = (i: number, goal: number) => {
-			const s = state[i];
-			s.goal = goal;
-			cancelAnimationFrame(s.frame);
-			if (reduce || !ready) { s.wake = goal; if (!goal) s.lean = [0, 0]; if (ready) draw(i); return; }
-			const from = s.wake, began = performance.now(), span = goal > from ? 320 : 460;
-			const step = (now: number) => {
-				const t = Math.min(1, (now - began) / span);
-				s.wake = from + (goal - from) * (1 - Math.pow(1 - t, 3));
-				if (!goal) s.lean = [s.lean[0] * (1 - t), s.lean[1] * (1 - t)];
-				draw(i);
-				if (t < 1) s.frame = requestAnimationFrame(step);
-			};
-			s.frame = requestAnimationFrame(step);
-		};
-		const choose = (i: number) => {
-			if (i === active) return;
-			posters[active].setAttribute('aria-pressed', 'false');
-			pics[active].classList.remove('on');
-			pics[active].setAttribute('aria-hidden', 'true');
-			legends[active].hidden = true;
-			posters[i].setAttribute('aria-pressed', 'true');
-			pics[i].classList.add('on');
-			pics[i].removeAttribute('aria-hidden');
-			legends[i].hidden = false;
-			active = i;
-			glow(desk, [state[i].tint, state[i].warmth]);
-		};
-		posters.forEach((poster, i) => {
-			poster.addEventListener('click', () => choose(i));
-			poster.addEventListener('focus', () => choose(i));
-			poster.addEventListener('pointerenter', () => { choose(i); wake(i, 1); });
-			poster.addEventListener('pointerleave', () => wake(i, 0));
-			poster.addEventListener('pointermove', (event) => {
-				if (reduce || !ready) return;
-				const box = poster.getBoundingClientRect();
-				state[i].lean = [(event.clientX - box.left) / box.width - 0.5, (event.clientY - box.top) / box.height - 0.5];
-				if (state[i].wake === state[i].goal) draw(i);
-			});
-		});
-		visible(looks, () => {
-			ready = true;
-			posters.forEach((_, i) => draw(i));
-			pics.forEach((img, i) => {
-				img.loading = 'eager';
-				img.decode().catch(() => {}).then(() => {
-					const hues = lightOf(img);
-					if (!hues) return;
-					[state[i].tint, state[i].warmth] = hues;
-					draw(i);
-					if (i === active) glow(desk, hues);
-				});
-			});
-		});
-		let sized = 0;
-		new ResizeObserver(() => {
-			if (!ready) return;
-			cancelAnimationFrame(sized);
-			sized = requestAnimationFrame(() => posters.forEach((_, i) => draw(i)));
-		}).observe(looks.querySelector('.posters')!);
-	}
-
-	// Inside: pointing at or tabbing to a name shows its screenshot.
-	const inside = document.querySelector<HTMLElement>('[data-inside]');
-	if (inside) {
-		const names = [...inside.querySelectorAll<HTMLElement>('li')];
-		const pics = [...inside.querySelectorAll<HTMLImageElement>('.stage img')];
-		let active = 0;
-		const focus = (i: number) => {
-			if (i === active) return;
-			names[active].classList.remove('on');
-			pics[active].classList.remove('on');
-			pics[active].setAttribute('aria-hidden', 'true');
-			names[i].classList.add('on');
-			pics[i].classList.add('on');
-			pics[i].removeAttribute('aria-hidden');
-			active = i;
-		};
-		names.forEach((li, i) => {
-			li.addEventListener('pointerenter', () => focus(i));
-			li.addEventListener('focusin', () => focus(i));
-		});
-		visible(inside, () => pics.forEach((img) => (img.loading = 'eager')));
-	}
-</script>

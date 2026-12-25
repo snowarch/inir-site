@@ -5,7 +5,6 @@ import { day, releases, type Highlight, type Item } from '../lib/data';
 const repo = 'https://github.com/snowarch/iNiR';
 // The newest dozen; the rest stay in CHANGELOG.md on GitHub.
 const shown = releases.slice(0, 12);
-const arrow = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8M8.5 4.5 12 8l-3.5 3.5"/></svg>';
 // Items under "#### Area" lines come in areas; a section without them is one list.
 const areas = (items: Item[]) => items.reduce<{ name: string | null; items: Item[] }[]>((all, item) => {
 	const last = all.at(-1);
@@ -13,69 +12,56 @@ const areas = (items: Item[]) => items.reduce<{ name: string | null; items: Item
 	else all.push({ name: item.group, items: [item] });
 	return all;
 }, []);
-const two = (n: number) => String(n + 1).padStart(2, '0');
 // The first picture leads alone when the rest fill their two columns; otherwise all of them make the grid.
 const leads = (release: { hero: string | null; highlights: { src: string }[] }) => !!release.hero && (release.highlights.length === 0 || (release.highlights[0].src === release.hero && release.highlights.length % 2 === 1));
 const grid = (release: { hero: string | null; highlights: Highlight[] }) => leads(release) ? release.highlights.slice(1) : release.highlights;
 ---
 
 <Site title="Changelog, iNiR" description="Every iNiR release, newest first." page="changelog">
-	<section class="row">
-		<div class="pad">
-			<span class="lbl">Changelog</span>
-			<h1 style="margin-top: 14px">Every release, newest first.</h1>
-			<div class="links"><a href={`${repo}/blob/main/CHANGELOG.md`}>CHANGELOG.md <Fragment set:html={arrow} /></a><a href={`${repo}/releases`}>Releases <Fragment set:html={arrow} /></a></div>
-		</div>
+	<section class="mast ground">
+		<h1>Changelog</h1>
+		<p><a class="link" href={`${repo}/blob/main/CHANGELOG.md`}>CHANGELOG.md</a><a class="link" href={`${repo}/releases`}>Releases on GitHub</a></p>
 	</section>
-	{shown.map((release, index) => (
-		<section class="row rel" id={`v${release.version}`}>
-			<div>
-				<div class="sticky">
-					<a class="ver" href={`#v${release.version}`}>{release.version}</a>
-					<span class="tag">{day(release.date)}</span>
-					{release.iris && <span class="tag iris">iRiS {release.iris}</span>}
-					{index === 0 && <span class="latest lbl">Latest</span>}
+	<div class="paper">
+		{shown.map((release, index) => (
+			<section class="rel" id={`v${release.version}`}>
+				<div class="side">
+					<a class="ver num" href={`#v${release.version}`}>{release.version}</a>
+					<span class="when">{day(release.date)}{release.iris && <><br />iRiS {release.iris}</>}</span>
 				</div>
-			</div>
-			<div class="body">
-				{release.summary && <p class="sum">{release.summary}</p>}
-				{leads(release) && (
-					<figure class="hero-shot"><img src={release.hero} alt={`iNiR ${release.version}`} width="1920" height="1080" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" /></figure>
-				)}
-				{grid(release).length > 0 && (
-					<ol class="highlights">
-						{grid(release).map((shot, n) => (
-							<li>
-								<figure><img src={shot.src} alt={shot.title} width="1920" height="1080" loading="lazy" decoding="async" /></figure>
-								<span class="n tag">{two(n)}</span>
-								<b>{shot.title}</b>
-								{shot.line && <span class="line">{shot.line}</span>}
-							</li>
-						))}
-					</ol>
-				)}
-				{release.added.length > 0 && (
-					<>
-						<h3 class="lbl">Added</h3>
-						{areas(release.added).map((area) => (
-							<div class="area">
-								{area.name && <h4 class="tag"><span>{area.name}</span><span class="count">{area.items.length}</span></h4>}
-								<ul>{area.items.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul>
-							</div>
-						))}
-					</>
-				)}
-				{release.changed.length > 0 && (<><h3 class="lbl">Changed</h3><ul>{release.changed.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul></>)}
-				{release.fixed.length > 0 && (
-					<details class="fixes">
-						<summary class="lbl"><h3 style="display: inline; font: inherit">Fixed</h3><span class="count">{release.fixed.length}</span></summary>
-						<ul>{release.fixed.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul>
-					</details>
-				)}
-				{release.issues?.length > 0 && (<><h3 class="lbl">Issues and pull requests</h3><ul>{release.issues.map((item) => <li><Fragment set:html={item.html} /></li>)}</ul></>)}
-				{release.thanks && (<><h3 class="lbl">Thanks</h3><p class="thanks"><Fragment set:html={release.thanks} /></p></>)}
-			</div>
-		</section>
-	))}
-	{shown.length === 0 && <section class="row"><p class="empty">The release notes were not part of this build.</p></section>}
+				<div class="body">
+					{release.summary && <p class="sum">{release.summary}</p>}
+					{leads(release) && <figure><img src={release.hero} alt={`iNiR ${release.version}`} width="1920" height="1080" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" /></figure>}
+					{grid(release).length > 0 && (
+						<div class="highlights">
+							{grid(release).map((shot) => (
+								<figure><img src={shot.src} alt="" width="1920" height="1080" loading="lazy" decoding="async" /><figcaption><b>{shot.title}</b>{shot.line && <><br /><span>{shot.line}</span></>}</figcaption></figure>
+							))}
+						</div>
+					)}
+					{release.added.length > 0 && (
+						<>
+							<h3>Added</h3>
+							{areas(release.added).map((area) => (
+								<>
+									{area.name && <h4>{area.name}</h4>}
+									<ul>{area.items.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul>
+								</>
+							))}
+						</>
+					)}
+					{release.changed.length > 0 && (<><h3>Changed</h3><ul>{release.changed.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul></>)}
+					{release.fixed.length > 0 && (
+						<details>
+							<summary><h3>Fixed, {release.fixed.length}</h3></summary>
+							<ul style="margin-top: 12px">{release.fixed.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul>
+						</details>
+					)}
+					{release.issues?.length > 0 && (<><h3>Issues and pull requests</h3><ul>{release.issues.map((item) => <li><Fragment set:html={item.html} /></li>)}</ul></>)}
+					{release.thanks && (<><h3>Thanks</h3><p class="thanks"><Fragment set:html={release.thanks} /></p></>)}
+				</div>
+			</section>
+		))}
+		{shown.length === 0 && <p class="empty">The release notes were not part of this build.</p>}
+	</div>
 </Site>

@@ -35,6 +35,7 @@ const PARTS = [
 	{ id: 'ii', name: 'Material', line: 'Family', at: '~/.local/share/inir/plugins/ii', by: 'inir-hub' },
 	{ id: 'waffle', name: 'Waffle', line: 'Family', at: '~/.local/share/inir/plugins/waffle', by: 'inir-hub' },
 	{ id: 'iris', name: 'iRiS', line: 'Family', at: '~/.local/share/inir/plugins/iris', by: 'inir-hub' },
+	{ id: 'nihil', name: 'NiHiL', line: 'Family', at: '~/.local/share/inir/plugins/nihil', by: 'inir-hub' },
 	{ id: 'more', name: 'Themes, widgets, web apps', line: 'Plugins', at: '~/.config/inir', by: 'inir-hub' },
 	{ id: 'base', name: 'The base', line: 'Services, Settings, IPC, setup, update, wizard', at: '~/.config/quickshell/inir', by: 'iNiR' },
 	{ id: 'qsrs', name: 'qs-rs', line: 'Runtime: loads and draws the shell', at: '~/.local/share/inir/runtime', by: 'qs-rs' },
