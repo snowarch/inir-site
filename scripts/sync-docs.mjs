@@ -156,8 +156,8 @@ const changelogFile = join(source, '..', 'CHANGELOG.md');
 const release = { version: existsSync(versionFile) ? readFileSync(versionFile, 'utf8').trim() : null, releases: [] };
 const plain = (text) => text.replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// The changelog page shows items as written: code, bold and links, nothing else.
-const inline = (text) => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+// The changelog page shows items as written: code, bold, emphasis and links, nothing else.
+const inline = (text) => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^\s*][^*]*)\*/g, '$1<em>$2</em>')
 	.replace(/\[([^\]]+)\]\((https?:[^)\s"]+)\)/g, '<a href="$2">$1</a>')
 	// A link to a file of the repo has no page here: its words stay.
 	.replace(/\[([^\]]+)\]\((?!https?:)[^)\s]+\)/g, '$1')
@@ -187,8 +187,9 @@ if (existsSync(changelogFile)) {
 				return [bold ? { name: plain(bold), text: sentence(rest), html: inline(rest), group } : { name: null, text: sentence(line.slice(2)), html: inline(line.slice(2)), group }];
 			});
 		};
-		// The people behind it: one paragraph under "### Contributors".
-		const thanks = (section.split(/^### /m).find((part) => part.startsWith('Contributors\n')) ?? '').split('\n').slice(1).join(' ').trim();
+		// The people behind it, under "### Contributors": a paragraph, or a line for each contribution.
+		const thanks = (section.split(/^### /m).find((part) => part.startsWith('Contributors\n')) ?? '').split('\n').slice(1).join('\n')
+			.split(/^- /m).map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
 		const shots = join(source, 'images', 'releases', head[1]);
 		const served = `${base}changelog/${head[1]}/`;
 		let hero = null, highlights = [];
@@ -205,7 +206,7 @@ if (existsSync(changelogFile)) {
 		}
 		release.releases.push({
 			version: head[1], date: head[2], title, iris: title?.match(/iRiS (\d+(?:\.\d+)*)/)?.[1] ?? null,
-			summary: summary && plain(summary), added: list('Added'), changed: list('Changed'), fixed: list('Fixed'), issues: list('Issues / PRs'), thanks: thanks ? inline(thanks) : null, hero, highlights,
+			summary: summary && plain(summary), added: list('Added'), changed: list('Changed'), fixed: list('Fixed'), issues: list('Issues / PRs'), thanks: thanks.map(inline), hero, highlights,
 		});
 	});
 }

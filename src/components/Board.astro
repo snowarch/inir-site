@@ -1,0 +1,27 @@
+---
+// Release notes as tiles: an area on paper, a family on its own colour in its own type.
+import { tiles } from '../lib/notes';
+import { families } from '../lib/families';
+import type { Item } from '../lib/data';
+
+interface Props { items: Item[]; id: string; label: string; open?: boolean; small?: boolean }
+const { items, id, label, open = false, small = false } = Astro.props;
+const groundOf = (id: string | null) => families.find((family) => family.id === id)?.ground;
+---
+
+<div class:list={['board', small && 'small']} id={id} role="region" aria-label={label} {...(open ? {} : { hidden: 'until-found' })}>
+	{tiles(items).map((tile) => (
+		<section class:list={['tile', tile.wide && 'wide', tile.family && `ground of-${tile.family}`]} style={groundOf(tile.family)}>
+			<h3 class={tile.family ? `face-${tile.family}` : undefined}>{tile.name}</h3>
+			<ul>
+				{tile.notes.map((note) => (
+					<li>
+						<h4><Fragment set:html={note.head} />{note.refs && <small><Fragment set:html={note.refs} /></small>}</h4>
+						{note.rest && <p set:html={note.rest} />}
+						{note.more && <details><summary>More</summary><p set:html={note.more} /></details>}
+					</li>
+				))}
+			</ul>
+		</section>
+	))}
+</div>

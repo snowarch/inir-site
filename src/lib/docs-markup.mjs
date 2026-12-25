@@ -62,6 +62,9 @@ function rebuild(value) {
 			if (prose(m)) continue;
 			if (m.index > at) rest(run.slice(at, m.index));
 			out.push(crumbs(m[1], m[2]));
+			// "… › Audio (Waffle: General › Audio)": what the open bracket starts goes on as text.
+			const label = m[2].split(' › ').at(-1);
+			if (label.split('(').length > label.split(')').length) out.push(text(` ${label.slice(label.indexOf('('))}`));
 			changed = true;
 			at = m.index + m[0].length;
 		}
@@ -84,6 +87,40 @@ function skipped(node, ctx) {
 // "Material: ...", "**Waffle**: ...", "In iRiS, ..." at the start of a list item or paragraph: that line is one family's.
 const LEAD = /^\s*(?:In )?(Material(?: ii)?|Waffle|iRiS|NiHiL)\b(?: Settings)?\s*(?:\([^)]*\))?\s*[:,]/;
 
+// "- **Taskbar**: floats along the bottom", "- Material: ...", "- [Install](...): ...": a name and what it is. The name
+// gets a column of its own, so a list is read by its names; a list where every name is a link is a set of doors.
+const upper = (value) => (/^[a-z]+[\s,-]/.test(value) ? value[0].toUpperCase() + value.slice(1) : value);
+const NAME = /^(Material(?: ii)?|Waffle|iRiS|NiHiL)\s*:\s*/;
+function term(item) {
+	const kids = [...item.children];
+	const first = kids[0];
+	if (first?.type === 'text') {
+		const name = first.value.match(NAME);
+		if (!name) return null;
+		return { name: [text(name[1])], fam: famOf(name[1]), rest: [text(upper(first.value.slice(name[0].length))), ...kids.slice(1)] };
+	}
+	if (first?.type !== 'element' || !['strong', 'a', 'code'].includes(first.tagName)) return null;
+	if (kids.length === 1) return first.tagName === 'strong' ? { name: [first], rest: [] } : null;
+	const next = kids[1];
+	if (next.type !== 'text' || !/^\s*:\s/.test(next.value)) return null;
+	const label = first.children.length === 1 && first.children[0].type === 'text' ? first.children[0].value : '';
+	return { name: [first], link: first.tagName === 'a', fam: famOf(label), rest: [text(upper(next.value.replace(/^\s*:\s+/, ''))), ...kids.slice(2)] };
+}
+function terms(list) {
+	const items = list.children.filter((child) => child.type === 'element' && child.tagName === 'li');
+	const found = items.map(term);
+	// A bold "Material" among other options is an option; beside another family's name it is the family.
+	if (new Set(found.map((one) => one?.fam).filter(Boolean)).size < 2) found.forEach((one) => { if (one?.name[0].type === 'element') one.fam = null; });
+	const named = found.filter(Boolean).length;
+	if (named < 2 || named < items.length * 0.6) return null;
+	return el('ul', { className: [named === items.length && found.every((one) => one.link) ? 'doors' : 'terms'] }, items.map((item, i) => {
+		const one = found[i];
+		if (!one) return item;
+		const own = one.fam ? { dataFam: one.fam } : item.properties;
+		return el('li', own, [el('div', { className: ['term', ...(one.fam ? ['fam'] : [])] }, one.name), ...(one.rest.length ? [el('div', {}, one.rest)] : [])]);
+	}));
+}
+
 function comment(value) {
 	const body = String(value ?? '').replace(/^\s*<!--|-->\s*$/g, '').trim();
 	if (!/^preview\b/.test(body)) return null;
@@ -94,6 +131,25 @@ function comment(value) {
 const plugin = {
 	name: 'inir-docs-markup',
 	element: [
+		{
+			filter: ['ul'],
+			visit(node, ctx) {
+				if (node.properties?.className) return;
+				const built = terms(node);
+				if (built) ctx.replaceNode(node, built);
+			},
+		},
+		{
+			// "**Brightness.** Laptop screens...": a paragraph that opens on its own small title.
+			filter: ['p'],
+			visit(node, ctx) {
+				const first = node.children[0];
+				if (node.properties?.className || first?.type !== 'element' || first.tagName !== 'strong' || node.children.length < 2) return;
+				const title = ctx.textContent(first);
+				// Set on its own line it is a title, and titles have no full stop.
+				if (/\.$/.test(title)) ctx.replaceNode(node, el('p', { className: ['titled'] }, [first.children.length === 1 && first.children[0].type === 'text' ? el('strong', {}, [text(title.slice(0, -1))]) : first, ...node.children.slice(1)]));
+			},
+		},
 		{
 			// A bold path or a bold shortcut is the whole thing: crumbs or keys, no bold around them.
 			filter: ['strong'],

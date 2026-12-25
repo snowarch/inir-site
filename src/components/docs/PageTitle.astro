@@ -1,6 +1,6 @@
 ---
 // A page about one family opens on that family's colour, its name in that family's type; the page's marks follow it.
-import { familyOf } from '../../lib/families';
+import { families as known, familyOf } from '../../lib/families';
 
 // Starlight's title with the family pick under it: the reader says which family they run once, and lines written for
 // the others step aside on every page (docs-parts.css). It shows only on pages with Settings paths or family lines.
@@ -18,6 +18,7 @@ const { entry } = Astro.locals.starlightRoute;
 const own = familyOf(entry.id.split('/').at(-1) ?? '');
 ---
 
+<style is:inline set:html={known.map((family) => `.term.fam:is([data-fam='${family.id}'] > *) { ${family.ground} }`).join('\n')}></style>
 {own && <style is:inline set:html={`:root { ${own.ground} }`}></style>}
 <h1 id={PAGE_TITLE_ID} class:list={own && [`face-${own.id}`, 'own', !entry.data.title.includes(' ') && 'name']}>{entry.data.title}</h1>
 <div class="fam-pick">

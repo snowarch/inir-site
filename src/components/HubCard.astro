@@ -1,0 +1,16 @@
+---
+// A picture, a name, one line and how many people have it. Everything else is in its sheet (/hub#id).
+import type { Shown } from '../lib/hub';
+interface Props { item: Shown; line?: boolean }
+const { item, line = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<a class:list={['card', 'ground', item.kind === 'family' && `of-${item.id}`]} style={item.ground} href={`${base}hub/#${item.id}`} data-card={item.id} data-kind={item.kind} data-words={[item.name, item.summary, ...(item.tags ?? []), ...(item.authors ?? [])].join(' ').toLowerCase()}>
+	{item.preview && <img src={`${base}hub/${item.preview}`} width="1280" height="800" alt="" loading="lazy" decoding="async" />}
+	<span class="say">
+		<b class={item.kind === 'family' ? `face-${item.id}` : undefined}>{item.name}</b>
+		{line && <span class="line">{item.summary || item.description}</span>}
+		<span class="use"><span>{item.people ?? `by ${item.authors?.join(', ')}`}</span>{line && item.reactions.length > 0 && <span class="likes">{item.reactions.slice(0, 2).join('  ')}</span>}</span>
+	</span>
+</a>

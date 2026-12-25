@@ -19,9 +19,11 @@ https://inir.space.
 - **Versions and release notes** come from iNiR itself: `npm run sync` reads `VERSION` and every section of
   `CHANGELOG.md` beside `docs/` (a section's bold line names the iRiS version) and writes
   `src/release.generated.json`. The landing page, What's new and `/changelog` follow it, so a release shows up on
-  the next build.
+  the next build. `src/lib/notes.ts` only decides how a note is shown: a short headline with the rest under it, on a
+  tile per area or per family.
 - **The hub page** reads the catalogue `inir hub build` writes. Point `INIR_HUB` at its output folder and
   `npm run sync` serves it under `/hub` (`index.json`, packages, previews), the same URLs `inir hub` reads.
+  A card has a picture, a name and a line; its sheet (`/hub/#radio`) has the rest.
 - **The docs are not in this repository.** They live in [`docs/`](https://github.com/snowarch/iNiR/tree/main/docs)
   in iNiR and in each family's folder of inir-hub (`docs/<id>`), and change with the code. `npm run sync` copies
   them in, turns wiki links into site links and builds the sidebar from each folder's `docs.json`. To fix a doc, edit it in iNiR; every page has an Edit link that goes there.

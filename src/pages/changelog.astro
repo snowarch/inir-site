@@ -1,78 +1,88 @@
 ---
 import Site from '../layouts/Site.astro';
-import { day, releases, type Highlight, type Item } from '../lib/data';
+import Board from '../components/Board.astro';
+import { day, releases, type Highlight, type Release } from '../lib/data';
 
 const repo = 'https://github.com/snowarch/iNiR';
 // The newest dozen; the rest stay in CHANGELOG.md on GitHub.
 const shown = releases.slice(0, 12);
-// Items under "#### Area" lines come in areas; a section without them is one list.
-const areas = (items: Item[]) => items.reduce<{ name: string | null; items: Item[] }[]>((all, item) => {
-	const last = all.at(-1);
-	if (last && last.name === item.group) last.items.push(item);
-	else all.push({ name: item.group, items: [item] });
-	return all;
-}, []);
-// The first picture leads alone when the rest fill their two columns; otherwise all of them make the grid.
-const leads = (release: { hero: string | null; highlights: { src: string }[] }) => !!release.hero && (release.highlights.length === 0 || (release.highlights[0].src === release.hero && release.highlights.length % 2 === 1));
-const grid = (release: { hero: string | null; highlights: Highlight[] }) => leads(release) ? release.highlights.slice(1) : release.highlights;
-const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-// What a release touched, beside it: its areas when it has them, then what changed and what was fixed.
-const contents = (release: (typeof shown)[number]) => [
-	...(release.added.some((item) => item.group)
-		? areas(release.added).filter((area) => area.name).map((area) => [area.name, `v${release.version}-${slug(area.name!)}`, area.items.length])
-		: [['Added', `v${release.version}-added`, release.added.length]]),
-	['Changed', `v${release.version}-changed`, release.changed.length],
-	['Fixed', `v${release.version}-fixed`, release.fixed.length],
-].filter(([, , n]) => n) as [string, string, number][];
+const total = (release: Release) => release.added.length + release.changed.length + release.fixed.length;
+const most = Math.max(1, ...shown.map(total));
+const pictures = (release: Release): Highlight[] => [
+	...(release.hero && !release.highlights.some((shot) => shot.src === release.hero) ? [{ src: release.hero, title: '', line: null }] : []),
+	...release.highlights,
+];
+const counts = (release: Release) => ([['New', release.added], ['Changed', release.changed], ['Fixed', release.fixed]] as const)
+	.filter(([, items]) => items.length).map(([name, items]) => ({ name, items, id: `v${release.version}-${name.toLowerCase()}` }));
 ---
 
 <Site title="Changelog, iNiR" description="Every iNiR release, newest first." page="changelog">
 	<section class="mast ground" style="--ground: #120d03; --ink: #ffb224">
 		<h1>Changelog</h1>
 		<p><a class="link" href={`${repo}/blob/main/CHANGELOG.md`}>CHANGELOG.md</a><a class="link" href={`${repo}/releases`}>Releases on GitHub</a></p>
-		<nav class="versions num" aria-label="Versions">{shown.map((release) => <a href={`#v${release.version}`}>{release.version}</a>)}</nav>
+		<nav class="sizes num" aria-label="Versions, by how much changed">
+			{shown.map((release) => (
+				<a href={`#v${release.version}`} title={`${total(release)} changes, ${day(release.date)}`}>
+					<span>{total(release)}</span><i style={`--part: ${(total(release) / most).toFixed(3)}`}></i><b>{release.version}</b>
+				</a>
+			))}
+		</nav>
 	</section>
 	<div class="paper">
-		{shown.map((release, index) => (
-			<section class="rel" id={`v${release.version}`}>
-				<div class="side">
-					<a class="ver num" href={`#v${release.version}`}>{release.version}</a>
-					<span class="when">{day(release.date)}{release.iris && <><br />iRiS {release.iris}</>}</span>
-					<ul>{contents(release).map(([name, id, n]) => <li><a href={`#${id}`}>{name} <span class="num">{n}</span></a></li>)}</ul>
-				</div>
-				<div class="body">
-					{release.summary && <p class="sum">{release.summary}</p>}
-					{leads(release) && <figure><img src={release.hero} alt={`iNiR ${release.version}`} width="1920" height="1080" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" /></figure>}
-					{grid(release).length > 0 && (
-						<div class="highlights">
-							{grid(release).map((shot) => (
-								<figure><img src={shot.src} alt="" width="1920" height="1080" loading="lazy" decoding="async" /><figcaption><b>{shot.title}</b>{shot.line && <><br /><span>{shot.line}</span></>}</figcaption></figure>
+		{shown.map((release, index) => {
+			const shots = pictures(release);
+			const [main, ...others] = shots;
+			const rest = shots.length === 2 ? [] : others;
+			return (
+				<article class="rel" id={`v${release.version}`}>
+					<header>
+						<h2 class="num"><a href={`#v${release.version}`}>{release.version}</a></h2>
+						<p>{release.summary && <span class="sum">{release.summary}</span>}<span class="when">{day(release.date)}{release.iris && <>, iRiS {release.iris}</>}</span></p>
+					</header>
+					<div class:list={['show', shots.length === 2 && 'two', shots.length === 0 && 'none']}>
+						{(shots.length === 2 ? shots : shots.slice(0, 1)).map((shot) => (
+							<figure><img src={shot.src} alt={shot.title ? '' : `iNiR ${release.version}`} width="1920" height="1080" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />{shot.title && <figcaption><b>{shot.title}</b>{shot.line && <span>{shot.line}</span>}</figcaption>}</figure>
+						))}
+						<div class="tally">
+							{counts(release).map(({ name, items, id }, at) => (
+								<button type="button" aria-expanded={index === 0 && at === 0 ? 'true' : 'false'} aria-controls={id}><b class="num">{items.length}</b><span>{name}</span></button>
 							))}
 						</div>
+					</div>
+					{rest.length > 0 && (
+						<div class="strip" style={`--n: ${rest.length > 4 ? 3 : rest.length}`}>
+							{rest.map((shot) => <figure><img src={shot.src} alt="" width="1920" height="1080" loading="lazy" decoding="async" /><figcaption><b>{shot.title}</b>{shot.line && <span>{shot.line}</span>}</figcaption></figure>)}
+						</div>
 					)}
-					{release.added.length > 0 && (
-						<>
-							<h3 id={`v${release.version}-added`}>Added</h3>
-							{areas(release.added).map((area) => (
-								<>
-									{area.name && <h4 id={`v${release.version}-${slug(area.name)}`}>{area.name}</h4>}
-									<ul>{area.items.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul>
-								</>
-							))}
-						</>
+					{counts(release).map(({ name, items, id }, at) => <Board items={items as any} id={id} label={`${name} in ${release.version}`} open={index === 0 && at === 0} small={name === 'Fixed'} />)}
+					{(release.thanks.length > 0 || release.issues.length > 0) && (
+						<footer class="credits">
+							{release.thanks.length > 0 && <div>{release.thanks.map((line) => <p set:html={line} />)}</div>}
+							{release.issues.length > 0 && <details><summary>Issues and parts</summary>{release.issues.map((item) => <p set:html={item.html} />)}</details>}
+						</footer>
 					)}
-					{release.changed.length > 0 && (<><h3 id={`v${release.version}-changed`}>Changed</h3><ul>{release.changed.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul></>)}
-					{release.fixed.length > 0 && (
-						<details>
-							<summary><h3 id={`v${release.version}-fixed`}>Fixed, {release.fixed.length}</h3></summary>
-							<ul style="margin-top: 12px">{release.fixed.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul>
-						</details>
-					)}
-					{release.issues?.length > 0 && (<><h3>Issues and pull requests</h3><ul>{release.issues.map((item) => <li><Fragment set:html={item.html} /></li>)}</ul></>)}
-					{release.thanks && (<><h3>Thanks</h3><p class="thanks"><Fragment set:html={release.thanks} /></p></>)}
-				</div>
-			</section>
-		))}
+				</article>
+			);
+		})}
 		{shown.length === 0 && <p class="empty">The release notes were not part of this build.</p>}
 	</div>
+	<noscript><style is:inline set:html={'.board[hidden] { display: block !important; content-visibility: visible }'}></style></noscript>
 </Site>
+
+<script>
+	// A figure opens its list and closes the release's others; searching the page opens the one the words are in.
+	document.querySelectorAll<HTMLElement>('.rel').forEach((release) => {
+		const buttons = [...release.querySelectorAll<HTMLButtonElement>('.tally button')];
+		const show = (chosen: HTMLButtonElement, open: boolean) => buttons.forEach((button) => {
+			const on = button === chosen && open;
+			button.setAttribute('aria-expanded', String(on));
+			const board = document.getElementById(button.getAttribute('aria-controls')!)!;
+			if (on) board.removeAttribute('hidden');
+			else board.setAttribute('hidden', 'until-found');
+		});
+		buttons.forEach((button) => {
+			button.addEventListener('click', () => show(button, button.getAttribute('aria-expanded') !== 'true'));
+			document.getElementById(button.getAttribute('aria-controls')!)!.addEventListener('beforematch', () => show(button, true));
+		});
+	});
+</script>

@@ -147,3 +147,30 @@ dialog.pv-zoom::backdrop { background: rgb(0 0 0 / 0.82); }
 @media (prefers-reduced-motion: reduce) {
 	.pv-frame > img { transition: none; }
 }
+
+/* A list of names and what each is: the names in their own column, a line between rows. A family's name is on its colour. */
+.sl-markdown-content ul.terms { max-width: none; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.sl-markdown-content ul.terms > li { margin: 0; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+.sl-markdown-content ul.terms > li > * { margin-block: 0; }
+.sl-markdown-content ul.terms .term { font-weight: 650; color: var(--fg); letter-spacing: -0.005em; line-height: 1.45; }
+.sl-markdown-content ul.terms .term strong { font-weight: inherit; }
+.sl-markdown-content .term.fam { width: max-content; height: max-content; padding: 0.05rem 0.5rem; background: var(--ground); color: var(--ink) !important; }
+.sl-markdown-content .term.fam strong { color: inherit; }
+.sl-markdown-content ul.terms .term + div { margin-top: 0.3rem; }
+@media (min-width: 40rem) {
+	.sl-markdown-content ul.terms .term + div { margin-top: 0; }
+	.sl-markdown-content ul.terms > li:has(> .term + div) { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 0 1.5rem; }
+}
+/* A list where every name is a link: doors, the whole tile a target. */
+.sl-markdown-content ul.doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 10px; max-width: none; padding: 0; list-style: none; }
+.sl-markdown-content ul.doors > li { position: relative; display: flex; flex-direction: column; gap: 0.3rem; min-height: 6.4rem; margin: 0; padding: 0.95rem 1.05rem 1.1rem; background: var(--bg-2); font-size: 0.94rem; line-height: 1.45; color: var(--fg-2); transition: background-color 0.2s, color 0.2s; }
+.sl-markdown-content ul.doors > li > div { margin: 0; }
+.sl-markdown-content ul.doors .term { font-size: 1.3rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.sl-markdown-content ul.doors .term a { color: var(--fg); text-decoration: none; }
+.sl-markdown-content ul.doors .term a::after { content: ''; position: absolute; inset: 0; }
+.sl-markdown-content ul.doors > li:is(:hover, :focus-within) { background: var(--ground); color: var(--ink); }
+.sl-markdown-content ul.doors > li:is(:hover, :focus-within) a { color: var(--ink); }
+.sl-markdown-content ul.doors > li > div:not(.term) a { position: relative; z-index: 1; }
+/* A paragraph with its own small title */
+.sl-markdown-content p.titled > strong:first-child { display: block; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.01em; }
+.sl-markdown-content * + p.titled { margin-top: 1.6rem; }

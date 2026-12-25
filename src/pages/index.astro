@@ -2,7 +2,10 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import Site from '../layouts/Site.astro';
+import HubCard from '../components/HubCard.astro';
 import { day, hub, releases, version } from '../lib/data';
+import { items } from '../lib/hub';
+import { note } from '../lib/notes';
 import { families as known, pictures } from '../lib/families';
 import { compositors, listOf, runsOn } from '../lib/compositors';
 
@@ -45,20 +48,17 @@ const count = ['no', 'one', 'two', 'three', 'four', 'five', 'six'][families.leng
 // Opening a spine gives the page that family's colour.
 const grounds = families.map((family) => `body:has(#f-${family.id}:checked) { ${family.ground} } .cover:has(#f-${family.id}:checked) .fam-${family.id} { display: block }`).join('\n');
 
-// What the latest release brought, by area: its first line and how many more there are. A release written without areas
-// gives its first four named changes.
-const areas = new Map<string, string[]>();
-for (const item of [...(latest?.added ?? []), ...(latest?.changed ?? [])]) if (item.group) areas.set(item.group, [...(areas.get(item.group) ?? []), item.text]);
-const news = areas.size
-	? [...areas].slice(0, 4).map(([name, items]) => ({ name, text: items[0], more: items.length - 1 }))
-	: [...(latest?.added ?? []), ...(latest?.changed ?? [])].filter((item) => item.name).slice(0, 4).map((item) => ({ name: item.name, text: item.text, more: 0 }));
+// What the latest release brought: how much, and the first thing of each area in its own words.
+const fresh = [...(latest?.added ?? []), ...(latest?.changed ?? [])];
+const news = fresh.filter((item, i) => !item.group || fresh.findIndex((one) => one.group === item.group) === i).slice(0, 4);
+const tally = latest ? ([['New', latest.added], ['Changed', latest.changed], ['Fixed', latest.fixed]] as const).filter(([, items]) => items.length) : [];
 
 const shared = here([
 	plate('inir/shots/readme-edit', 'Desktop widgets', 'desktop-items/'),
 	plate('inir/shots/notifications-popups', 'Colours from the wallpaper', 'theming-presets/'),
 	plate('inir/shots/readme-lock', 'Lock screen', 'customize/'),
 ]);
-const plugins = (hub?.items ?? []).filter((item) => item.kind !== 'family');
+const plugins = items.filter((item) => item.kind !== 'family');
 const popular = plugins.filter((item) => item.preview).sort((a, b) => (b.installs ?? 0) - (a.installs ?? 0)).slice(0, 4);
 
 const distros = [
@@ -102,9 +102,10 @@ const distros = [
 			</header>
 			<div class="issue">
 				{latest.hero && <a href={`${base}changelog/#v${latest.version}`}><img src={latest.hero} width="1920" height="1080" alt={`iNiR ${latest.version}`} loading="lazy" decoding="async" /></a>}
-				<ul>
-					{news.map((area) => <li><h3>{area.name}</h3><p>{area.text}{area.more > 0 && <span> And {area.more} more.</span>}</p></li>)}
-				</ul>
+				<div>
+					<a class="tally" href={`${base}changelog/`}>{tally.map(([name, items]) => <span><b class="num">{items.length}</b> {name}</span>)}</a>
+					<ul>{news.map((item) => <li set:html={note(item).head} />)}</ul>
+				</div>
 			</div>
 			<ul class="past" aria-label="Earlier releases">
 				{releases.slice(1, 6).map((release) => <li><a href={`${base}changelog/#v${release.version}`}><b class="num">{release.version}</b><span>{day(release.date)}</span></a></li>)}
@@ -142,10 +143,8 @@ const distros = [
 	{popular.length > 0 && (
 		<div class="part" aria-labelledby="hub" role="region">
 			<div class="top"><h2 id="hub">Hub</h2><a class="link" href={`${base}hub/`}>All {plugins.length} plugins</a></div>
-			<div class="trio four">
-				{popular.map((item) => (
-					<a href={`${base}hub/#${item.id}`}><figure><img src={`${base}hub/${item.preview}`} alt="" loading="lazy" decoding="async" /><figcaption><b>{item.name}</b> <span>{item.authors?.join(', ')}</span></figcaption></figure></a>
-				))}
+			<div class="cards four">
+				{popular.map((item) => <HubCard item={item} line={false} />)}
 			</div>
 		</div>
 	)}

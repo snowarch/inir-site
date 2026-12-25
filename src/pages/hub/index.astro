@@ -1,33 +1,21 @@
 ---
 import Site from '../../layouts/Site.astro';
+import HubCard from '../../components/HubCard.astro';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { day, hub } from '../../lib/data';
+import { items, kinds } from '../../lib/hub';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-// The catalogue's kinds in the order people look for them; a kind the site doesn't know yet still shows.
-const names: Record<string, [string, string]> = {
-	family: ['Families', 'Family'], design: ['Designs', 'Design'], widget: ['Widgets', 'Widget'],
-	component: ['Components', 'Component'], theme: ['Colour themes', 'Colour theme'],
-	'iris-theme': ['iRiS themes', 'iRiS theme'], webapp: ['Web apps', 'Web app'],
-};
-const items = hub?.items ?? [];
 // The Hub docs page ships with the docs that have it; until then the link stays out.
 const guide = existsSync(join(process.cwd(), 'src', 'content', 'docs', 'docs', 'hub.md'));
-const order = Object.keys(names);
-const kinds = [...new Set(items.map((item) => item.kind))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
-const count = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
-// What people did with an item, given from the shell's hub: who has it, likes, then the three reactions most used.
-const social = (item: (typeof items)[number]) => {
-	const parts: string[] = [];
-	if (item.installs) parts.push(`${count(item.installs)} have it`);
-	else if (item.downloads) parts.push(`${count(item.downloads)} downloads`);
-	if (item.votesUp) parts.push(`\u{1F44D} ${count(item.votesUp)}`);
-	const top = Object.entries(item.reactions ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
-	parts.push(...top.map(([emoji, n]) => `${emoji} ${count(n)}`));
-	return parts;
-};
-const sorted = [...items].sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || a.name.localeCompare(b.name));
+const order = Object.keys(kinds);
+const present = [...new Set(items.map((item) => item.kind))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+// The one most people have leads its kind.
+const groups = present.map((kind) => ({
+	kind, name: kinds[kind]?.[0] ?? kind, line: kinds[kind]?.[1],
+	items: items.filter((item) => item.kind === kind).sort((a, b) => (b.installs ?? 0) - (a.installs ?? 0) || a.name.localeCompare(b.name)),
+}));
 ---
 
 <Site title="Hub, iNiR" description="Families, widgets, themes and web apps for iNiR, made by the people who use it." page="hub">
@@ -36,48 +24,94 @@ const sorted = [...items].sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b
 		<p><span>In iNiR, open Settings › Hub and press Get.</span>{guide && <a class="link" href={`${base}docs/hub/`}>How it works</a>}<a class="link" href="https://github.com/snowarch/inir-hub">Add yours</a></p>
 	</section>
 	{hub ? (
-		<section class="paper" data-hub>
-			<div class="kinds" role="group" aria-label="Kind">
-				<button type="button" aria-pressed="true" data-kind="">All</button>
-				{kinds.map((kind) => <button type="button" aria-pressed="false" data-kind={kind}>{names[kind]?.[0] ?? kind}</button>)}
-				<span class="when">Updated {day(hub.generated.slice(0, 10))}</span>
+		<div class="paper hub" data-hub>
+			<div class="kinds">
+				<div role="group" aria-label="Kind">
+					<button type="button" aria-pressed="true" data-kind="">All</button>
+					{groups.map((group) => <button type="button" aria-pressed="false" data-kind={group.kind}>{group.name} <span class="num">{group.items.length}</span></button>)}
+				</div>
+				<input type="search" placeholder="Search" aria-label="Search the Hub" />
 			</div>
-			<div class="items">
-				{sorted.map((item) => (
-					<article class="item" data-kind={item.kind} id={item.id}>
-						<div class="pic">{item.preview && <img src={`${base}hub/${item.preview}`} alt="" loading="lazy" />}</div>
-						<h3>{item.name}<span>{item.version}</span></h3>
-						{(item.summary || item.description) && <p>{item.summary || item.description}</p>}
-						<div class="meta">
-							<span>{names[item.kind]?.[1] ?? item.kind}{item.authors?.length ? ` by ${item.authors.join(', ')}` : ''}</span>
-							{social(item).map((part) => <span>{part}</span>)}
+			<div class="groups">{groups.map((group) => (
+				<section class:list={['shelf-of', group.items.length > 6 && 'many']} style={`--n: ${group.kind === 'design' ? 4 : Math.min(4, group.items.length)}`} data-group={group.kind}>
+					<h2>{group.name}{group.line && <span>{group.line}</span>}</h2>
+					<div class:list={['cards', group.kind === 'design' && 'two']}>{group.items.map((item) => <HubCard item={item} />)}</div>
+				</section>
+			))}</div>
+			<p class="empty" hidden>Nothing here by that name.</p>
+			<p class="when">Updated {day(hub.generated.slice(0, 10))}</p>
+			{items.map((item) => (
+				<dialog class="sheet ground" id={item.id} style={item.ground} aria-labelledby={`${item.id}-name`}>
+					<form method="dialog"><button>Close</button></form>
+					<div class="first">
+						{item.preview && <img src={`${base}hub/${item.preview}`} width="1280" height="800" alt="" loading="lazy" decoding="async" />}
+						<div>
+						<h2 id={`${item.id}-name`} class={item.kind === 'family' ? `face-${item.id}` : undefined}>{item.name}</h2>
+						<p class="lead-line">{item.summary || item.description}</p>
+						<p class="facts"><span>by {item.authors?.join(', ')}</span>{item.people && <span>{item.people}</span>}{item.reactions.map((one) => <span>{one}</span>)}</p>
+						<div class="cmd"><code>inir hub install {item.id}</code><button type="button" class="copy" data-copy={`inir hub install ${item.id}`}>Copy</button></div>
 						</div>
-						{(item.permissions ?? []).length > 0 && <div class="meta">{(item.permissions ?? []).map((p) => <span title={hub.permissions[p] ?? p}>{p}</span>)}</div>}
-						{item.changes?.[0] && (
-							<details>
-								<summary>New in {item.changes[0].version}</summary>
-								<ul>{item.changes[0].notes.slice(0, 3).map((note) => <li>{note}</li>)}</ul>
-							</details>
-						)}
-					</article>
-				))}
-			</div>
-		</section>
+					</div>
+						<div class="cols">
+							<div>
+								{item.summary && item.description && <p>{item.description}</p>}
+								{item.docs && <p><a class="link" href={`${base}docs/${item.docs}/`}>Read its page</a></p>}
+								{(item.permissions ?? []).length > 0 && <><h3>What it can do</h3><ul>{(item.permissions ?? []).map((name) => <li>{hub.permissions[name] ?? name}</li>)}</ul></>}
+							</div>
+							<div>
+								{item.changes?.[0] && <><h3>New in {item.changes[0].version}</h3><ul>{item.changes[0].notes.slice(0, 5).map((note) => <li>{note}</li>)}</ul></>}
+								<p class="facts"><span>Version {item.version}</span>{item.minInir && <span>needs iNiR {item.minInir}</span>}</p>
+							</div>
+						</div>
+				</dialog>
+			))}
+		</div>
 	) : (
 		<p class="paper">The catalogue was not part of this build.</p>
 	)}
 </Site>
 
 <script>
-	// Kinds filter the grid in place; the catalogue is small enough to ship whole.
 	const hub = document.querySelector<HTMLElement>('[data-hub]');
 	if (hub) {
-		const buttons = [...hub.querySelectorAll<HTMLButtonElement>('[data-kind]:is(button)')];
-		const items = [...hub.querySelectorAll<HTMLElement>('.item')];
+		// The kinds and the search narrow the page in place; the catalogue is small enough to ship whole.
+		const buttons = [...hub.querySelectorAll<HTMLButtonElement>('.kinds button')];
+		const search = hub.querySelector<HTMLInputElement>('.kinds input')!;
+		const groups = [...hub.querySelectorAll<HTMLElement>('[data-group]')];
+		const none = hub.querySelector<HTMLElement>('.empty')!;
+		const narrow = () => {
+			const kind = buttons.find((button) => button.getAttribute('aria-pressed') === 'true')?.dataset.kind;
+			const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+			let found = 0;
+			groups.forEach((group) => {
+				let here = 0;
+				group.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+					card.hidden = (Boolean(kind) && card.dataset.kind !== kind) || !words.every((word) => card.dataset.words!.includes(word));
+					if (!card.hidden) here++;
+				});
+				group.hidden = here === 0;
+				group.classList.toggle('narrowed', words.length > 0);
+				found += here;
+			});
+			none.hidden = found > 0;
+		};
 		buttons.forEach((button) => button.addEventListener('click', () => {
-			const kind = button.dataset.kind;
 			buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-			items.forEach((item) => (item.hidden = Boolean(kind) && item.dataset.kind !== kind));
+			narrow();
 		}));
+		search.addEventListener('input', narrow);
+
+		// A card opens its sheet, and #radio in the address opens Radio's.
+		const sheet = () => {
+			const wanted = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+			hub.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((open) => open !== wanted && open.close());
+			if (wanted instanceof HTMLDialogElement && !wanted.open) wanted.showModal();
+		};
+		hub.querySelectorAll<HTMLDialogElement>('dialog').forEach((dialog) => {
+			dialog.addEventListener('close', () => { if (location.hash.slice(1) === dialog.id) history.replaceState(null, '', location.pathname); });
+			dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+		});
+		addEventListener('hashchange', sheet);
+		sheet();
 	}
 </script>
