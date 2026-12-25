@@ -21,5 +21,6 @@ const pages: Record<string, string> = {
 	waffle: 'waffle', 'reference-waffle': 'waffle',
 	iris: 'iris', airisu: 'iris', prism: 'iris', 'reference-iris': 'iris',
 	nihil: 'nihil',
+	ansi: 'ansi',
 };
 export const familyOf = (slug: string) => families.find((family) => family.id === pages[slug]);
