@@ -1,14 +1,9 @@
 ---
-import '@fontsource-variable/gabarito';
-import '@fontsource-variable/geist';
-import '@fontsource-variable/montserrat';
-import '@fontsource-variable/noto-sans';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import Site from '../layouts/Site.astro';
 import { day, hub, releases, version } from '../lib/data';
-import { groundOf } from '../lib/ground';
-import shots from '../shots.generated.json';
+import { families as known, pictures } from '../lib/families';
 import { compositors, listOf, runsOn } from '../lib/compositors';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -40,19 +35,23 @@ const about: Record<string, { line: string; doc: string; at: number; plates: Pla
 		plates: [plate('nihil/shots/nihil-dashboard-today', 'Dashboard, Today', 'nihil/'), plate('nihil/shots/nihil-dashboard-media', 'Dashboard, Media', 'nihil/'), plate('inir/shots/settings-nihil', 'Settings', 'config-system/')],
 	},
 };
-const pictures = shots.families;
-const families = await Promise.all((pictures?.variants ?? []).filter((variant) => about[variant.family]).map(async (variant) => ({
-	id: variant.family,
-	name: variant.label,
-	...about[variant.family],
-	plates: here(about[variant.family].plates),
-	src: `${pictures.at}${variant.file}`,
-	ground: await groundOf(`${pictures.at}${variant.file}`.slice(base.length - 1)),
-	version: hub?.items.find((item) => item.id === variant.family)?.version,
-})));
+const families = known.filter((family) => about[family.id]).map((family) => ({
+	...family,
+	...about[family.id],
+	plates: here(about[family.id].plates),
+	version: hub?.items.find((item) => item.id === family.id)?.version,
+}));
 const count = ['no', 'one', 'two', 'three', 'four', 'five', 'six'][families.length] ?? String(families.length);
 // Opening a spine gives the page that family's colour.
 const grounds = families.map((family) => `body:has(#f-${family.id}:checked) { ${family.ground} } .cover:has(#f-${family.id}:checked) .fam-${family.id} { display: block }`).join('\n');
+
+// What the latest release brought, by area: its first line and how many more there are. A release written without areas
+// gives its first four named changes.
+const areas = new Map<string, string[]>();
+for (const item of [...(latest?.added ?? []), ...(latest?.changed ?? [])]) if (item.group) areas.set(item.group, [...(areas.get(item.group) ?? []), item.text]);
+const news = areas.size
+	? [...areas].slice(0, 4).map(([name, items]) => ({ name, text: items[0], more: items.length - 1 }))
+	: [...(latest?.added ?? []), ...(latest?.changed ?? [])].filter((item) => item.name).slice(0, 4).map((item) => ({ name: item.name, text: item.text, more: 0 }));
 
 const shared = here([
 	plate('inir/shots/readme-edit', 'Desktop widgets', 'desktop-items/'),
@@ -89,14 +88,32 @@ const distros = [
 			))}
 		</fieldset>
 		<div class="under">
-			{families.map((family) => <p class={`fam fam-${family.id}`}>{family.name} {family.version} · <a class="link" href={docs(family.doc)}>Docs</a></p>)}
+			{families.map((family) => <p class={`fam fam-${family.id}`}><a class="link" href={`#${family.id}`}>See {family.name}</a> · <a class="link" href={docs(family.doc)}>Docs</a><span> · {family.version}</span></p>)}
 			<p>{runsOn}</p>
-			{version && latest && <p><a class="link" href={`${base}changelog/`}>iNiR {version}</a>, {day(latest.date)}</p>}
+			{version && latest && <p><a class="link" href="#news">New in {version}</a>, {day(latest.date)}</p>}
 		</div>
 	</section>
 
+	{latest && (
+		<section class="release ground" id="news" style="--ground: #120d03; --ink: #ffb224" aria-labelledby="news-title">
+			<header>
+				<h2 id="news-title" class="num">{latest.version}</h2>
+				<p>{latest.summary ?? <>The latest release, {day(latest.date)}.</>} <a class="link" href={`${base}changelog/`}>Read the changelog</a></p>
+			</header>
+			<div class="issue">
+				{latest.hero && <a href={`${base}changelog/#v${latest.version}`}><img src={latest.hero} width="1920" height="1080" alt={`iNiR ${latest.version}`} loading="lazy" decoding="async" /></a>}
+				<ul>
+					{news.map((area) => <li><h3>{area.name}</h3><p>{area.text}{area.more > 0 && <span> And {area.more} more.</span>}</p></li>)}
+				</ul>
+			</div>
+			<ul class="past" aria-label="Earlier releases">
+				{releases.slice(1, 6).map((release) => <li><a href={`${base}changelog/#v${release.version}`}><b class="num">{release.version}</b><span>{day(release.date)}</span></a></li>)}
+			</ul>
+		</section>
+	)}
+
 	{families.map((family, index) => (
-		<section class="spread ground" style={family.ground} aria-labelledby={`name-${family.id}`}>
+		<section class={`spread ground of-${family.id}`} id={family.id} style={family.ground} aria-labelledby={`name-${family.id}`}>
 			<header>
 				<h2 id={`name-${family.id}`} class={`face-${family.id}`}>{family.name}</h2>
 				<p>{family.line} <a class="link" href={docs(family.doc)}>{family.name} docs</a></p>
@@ -112,43 +129,27 @@ const distros = [
 		</section>
 	))}
 
-	<section class="paper" aria-labelledby="shared">
+	<section class="paper pair">
+		<div class="part" aria-labelledby="shared" role="region">
 		<div class="top"><h2 id="shared">In all {count}</h2><a class="link" href={docs('panel-families/')}>How they differ</a></div>
 		<div class="trio">
 			{shared.map((plate) => (
 				<a href={docs(plate.doc)}><figure><img src={`${base}${plate.src}`} width="1600" height="900" alt="" loading="lazy" decoding="async" /><figcaption><b>{plate.title}</b></figcaption></figure></a>
 			))}
 		</div>
-	</section>
-
-	{latest && (
-		<section class="paper" aria-labelledby="news">
-			<div class="top"><h2 id="news" class="num">{latest.version}</h2><p class="when">{day(latest.date)} · <a class="link" href={`${base}changelog/`}>Changelog</a></p></div>
-			<div class="issue">
-				{latest.hero && <img src={latest.hero} width="1920" height="1080" alt={`iNiR ${latest.version}`} loading="lazy" decoding="async" />}
-				<div>
-					{latest.summary && <p class="sum">{latest.summary}</p>}
-					<ul>{[...latest.added, ...latest.changed, ...latest.fixed].slice(0, 6).map((item) => <li>{item.name && <b>{item.name}. </b>}{item.text}</li>)}</ul>
-				</div>
-				<div class="past">
-					{releases.slice(1, 3).map((release) => (
-						<a href={`${base}changelog/#v${release.version}`}><b>{release.version}</b> <span class="when">{day(release.date)}</span><p>{release.summary ?? release.added[0]?.text}</p></a>
-					))}
-				</div>
-			</div>
-		</section>
-	)}
+		</div>
 
 	{popular.length > 0 && (
-		<section class="paper" aria-labelledby="hub">
+		<div class="part" aria-labelledby="hub" role="region">
 			<div class="top"><h2 id="hub">Hub</h2><a class="link" href={`${base}hub/`}>All {plugins.length} plugins</a></div>
 			<div class="trio four">
 				{popular.map((item) => (
 					<a href={`${base}hub/#${item.id}`}><figure><img src={`${base}hub/${item.preview}`} alt="" loading="lazy" decoding="async" /><figcaption><b>{item.name}</b> <span>{item.authors?.join(', ')}</span></figcaption></figure></a>
 				))}
 			</div>
-		</section>
+		</div>
 	)}
+	</section>
 
 	<section class="install ground" id="install" aria-labelledby="install-title">
 		<div>
@@ -162,3 +163,54 @@ const distros = [
 		<div class="distros">{distros.map((distro) => <a href={docs(distro.doc)}>{distro.name}</a>)}</div>
 	</section>
 </Site>
+
+<script>
+	// One gesture, one section. Touch gets it from CSS scroll snapping (site.css); a wheel notch or a key is too short
+	// for that and would spring back, so here it moves to the next section. A section taller than the window scrolls
+	// inside first, and a trackpad's glide after the gesture counts as the same gesture.
+	const snaps = matchMedia('(min-height: 560px)');
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	const bar = document.querySelector<HTMLElement>('.nav')!;
+	const screens = [...document.querySelectorAll<HTMLElement>('main > section, .part')];
+	const end = () => document.documentElement.scrollHeight - innerHeight;
+	// The stylesheet says which of them are stops at this size.
+	const tops = () => [...screens.filter((screen) => getComputedStyle(screen).scrollSnapAlign !== 'none')
+		.map((screen) => Math.max(0, Math.min(end(), Math.round(screen.getBoundingClientRect().top + scrollY - bar.offsetHeight)))), end()];
+	let started = -Infinity, last = 0, size = 0;
+
+	/** Goes one section that way; false when the page should scroll by itself. */
+	const go = (way: 1 | -1) => {
+		const all = tops();
+		const here = all.findLastIndex((top) => top <= scrollY + 2);
+		const inside = scrollY - all[here];
+		if (way > 0 && all[here + 1] - scrollY > innerHeight - bar.offsetHeight + 24) return false;
+		if (way < 0 && inside > innerHeight - bar.offsetHeight + 24) return false;
+		const to = way > 0 ? all.find((top) => top > scrollY + 2) : all.findLast((top) => top < scrollY - 2);
+		if (to === undefined) return true;
+		scrollTo({ top: to, behavior: calm.matches ? 'auto' : 'smooth' });
+		started = performance.now();
+		return true;
+	};
+
+	addEventListener('wheel', (event) => {
+		if (!snaps.matches || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+		const now = performance.now(), delta = Math.abs(event.deltaY);
+		const notch = event.deltaMode === 1 || delta >= 100;
+		const gliding = now - last < 70 && delta <= size * 1.3 && !notch;
+		last = now;
+		size = delta;
+		if (now - started < 620 || (gliding && now - started < 1600)) { event.preventDefault(); return; }
+		if (delta < 4) return;
+		if (go(event.deltaY > 0 ? 1 : -1)) event.preventDefault();
+	}, { passive: false });
+
+	addEventListener('keydown', (event) => {
+		if (!snaps.matches || event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return;
+		const on = (event.target as Element).closest('input, button, a, summary');
+		const space = event.key === ' ' && !on;
+		const arrows = !(on instanceof HTMLInputElement);
+		const down = event.key === 'PageDown' || (arrows && event.key === 'ArrowDown') || (space && !event.shiftKey);
+		const up = event.key === 'PageUp' || (arrows && event.key === 'ArrowUp') || (space && event.shiftKey);
+		if ((down || up) && (performance.now() - started < 350 || go(down ? 1 : -1))) event.preventDefault();
+	});
+</script>

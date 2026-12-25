@@ -4,19 +4,17 @@
 	--sl-font: var(--sans);
 	--sl-font-system-mono: var(--mono);
 	--sl-nav-height: 3.5rem;
-	--sl-content-width: 44rem;
+	--sl-content-width: 46rem;
 	--sl-sidebar-width: 16rem;
-	--sl-text-body: 1rem;
-	--sl-line-height: 1.65;
+	--sl-text-body: 1.0625rem;
+	--sl-line-height: 1.7;
 	--sl-text-h1: clamp(2.5rem, 4.4vw, 4rem);
-	--sl-text-h2: 1.75rem;
-	--sl-text-h3: 1.25rem;
-	--sl-text-h4: 1rem;
+	--sl-text-h2: 2rem;
+	--sl-text-h3: 1.375rem;
+	--sl-text-h4: 1.0625rem;
 	scrollbar-color: var(--sl-color-gray-5) transparent;
 }
 .sidebar-pane { scrollbar-width: thin; }
-/* Wide screens give the reading column a little more room, still under ~85 characters */
-@media (min-width: 100rem) { :root { --sl-content-width: 48rem; } }
 :root, :root[data-theme='light'] {
 	--sl-color-accent-low: light-dark(#ffe7b8, #2a1d05);
 	--sl-color-accent: var(--accent);
@@ -67,29 +65,43 @@ header.header :focus-visible { outline-color: var(--ink); }
 	font-weight: 500;
 }
 .sidebar-content summary { border-radius: 0; }
+.sidebar-content .top-level > li + li { margin-top: 1.4rem; }
 .sidebar-content ul ul li { margin-inline-start: 0; border-inline-start: 0; padding-inline-start: 0; }
 /* The page */
 .content-panel { border-top-color: transparent !important; }
-h1#_top { font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--sl-color-white); }
+h1#_top { font-weight: 700; letter-spacing: -0.04em; line-height: 1; text-wrap: balance; color: var(--sl-color-white); }
 .sl-markdown-content { color: var(--sl-color-text); }
-.sl-markdown-content > p:first-child { font-size: 1.0625rem; color: var(--sl-color-white); }
+/* Text runs at some 70 characters a line, a touch wider and looser than the headings; pictures, tables and code take
+   the whole column. The first paragraph says what the page is for, so it reads larger. */
+.sl-markdown-content { font-stretch: 103%; letter-spacing: 0.002em; }
+.sl-markdown-content > :is(p, ul, ol, blockquote) { max-width: 40rem; text-wrap: pretty; }
+.sl-markdown-content > p:first-child { max-width: 44rem; font-size: 1.25rem; line-height: 1.55; letter-spacing: -0.005em; color: var(--sl-color-white); }
+.sl-markdown-content :is(p, ul, ol) + :is(p, ul, ol) { margin-top: 1.15rem; }
+.sl-markdown-content li + li { margin-top: 0.55rem; }
+.sl-markdown-content li > :is(ul, ol) { margin-top: 0.55rem; }
+.sl-markdown-content > :is(ul, ol) { padding-inline-start: 1.25rem; }
 .sl-markdown-content :is(h2, h3, h4) { font-weight: 700; letter-spacing: -0.02em; color: var(--sl-color-white); }
-.sl-markdown-content h2 { margin-top: 3rem; }
+/* A section opens with air and one line across the column; a subsection with air alone. */
+.sl-markdown-content :is(h2, h3, h4) { font-stretch: 100%; text-wrap: balance; }
+.sl-markdown-content .sl-heading-wrapper.level-h2 { margin-top: 4rem; padding-top: 1.6rem; border-top: 2px solid var(--fg); }
+.sl-markdown-content .sl-heading-wrapper.level-h3 { margin-top: 2.75rem; }
+.sl-markdown-content .sl-heading-wrapper + * { margin-top: 0.9rem; }
 .sl-markdown-content :is(strong, b) { color: var(--sl-color-white); font-weight: 600; }
 .sl-markdown-content a { color: var(--sl-color-white); text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; text-decoration-color: var(--sl-color-gray-4); }
 .sl-markdown-content a:hover { text-decoration-color: var(--sl-color-white); }
 .sl-markdown-content code:not(pre code) { padding: 0.12em 0.36em; border-radius: 3px; background: var(--sl-color-gray-6); color: var(--sl-color-white); font-size: 0.86em; }
 .sl-markdown-content kbd { padding: 0 0.4em; border: 1px solid var(--sl-color-gray-5); font: 0.8em/1.8 var(--mono); color: var(--sl-color-white); }
 .sl-markdown-content :is(ul, ol) li::marker { color: var(--sl-color-gray-4); }
-.sl-markdown-content table { border-collapse: collapse; font-size: 0.94em; }
-.sl-markdown-content :is(th, td) { padding: 0.6rem 0.9rem 0.6rem 0; border: 0; border-bottom: 1px solid var(--sl-color-hairline); text-align: left; }
+.sl-markdown-content table { border-collapse: collapse; font-size: 0.94em; line-height: 1.5; }
+.sl-markdown-content :is(td, th) * { margin-block: 0; }
+.sl-markdown-content :is(th, td) { padding: 0.65rem 1.25rem 0.65rem 0; border: 0; border-bottom: 1px solid var(--sl-color-hairline); text-align: left; }
 .sl-markdown-content th { font: 650 0.94em var(--sans); color: var(--sl-color-white); border-bottom-color: var(--sl-color-gray-5); }
 .sl-markdown-content tr { background: transparent !important; }
 /* Reference tables name a command or function first: it stays on one line, and keeps its case in a header. */
 .sl-markdown-content td:first-child code { white-space: nowrap; }
 .sl-markdown-content th code { text-transform: none; letter-spacing: 0; }
 .sl-markdown-content blockquote { border-inline-start: 2px solid var(--sl-color-gray-5); padding-inline-start: 1rem; color: var(--sl-color-gray-2); }
-.starlight-aside { border: 0; border-inline-start: 2px solid var(--sl-color-asides-border, var(--sl-color-gray-4)); background: var(--sl-color-gray-6); }
+.starlight-aside { max-width: 40rem; border: 0; background: var(--sl-color-gray-6); }
 .pagination-links a { box-shadow: none; }
 
 /* Reading progress: a black line at the foot of the header (Header.astro) */
@@ -128,3 +140,13 @@ mobile-starlight-toc .dropdown a[aria-current='true'] { background: var(--ground
 .pagination-links a > span { font: 400 0.94rem/1.5 var(--sans); color: var(--sl-color-gray-3); }
 .pagination-links a:hover .link-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .pagination-links .link-title { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; color: var(--sl-color-white); }
+
+/* A page about one family: its colour behind its name, across the column */
+.content-panel:has(h1.own) { background: var(--ground); color: var(--ink); padding-block: 2.5rem 1.75rem !important; }
+h1#_top.own { color: var(--ink); }
+h1#_top.name { font-size: clamp(3.5rem, 8vw, 7rem); line-height: 0.9; margin-left: -0.03em; }
+h1#_top.face-ii { font-weight: 900; }
+h1#_top.face-waffle, h1#_top.face-iris { font-weight: 600; }
+h1#_top.face-nihil { font-weight: 200; }
+.content-panel:has(h1.own) + .content-panel { padding-top: 2.5rem; }
+.content-panel .own ~ .fam-pick { display: none !important; }

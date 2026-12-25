@@ -8,6 +8,8 @@ import SiteTitle from 'virtual:starlight/components/SiteTitle';
 import SocialIcons from 'virtual:starlight/components/SocialIcons';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 
+import { version } from '../../lib/data';
+
 /**
  * Render the `Search` component if Pagefind is enabled or the default search component has been overridden.
  */
@@ -22,7 +24,7 @@ const shouldRenderSearch =
 		<nav class="site-links sl-hidden md:sl-flex" aria-label="Site">
 			<a href={`${base}docs/`} aria-current="page">Docs</a>
 			<a href={`${base}hub/`}>Hub</a>
-			<a href={`${base}changelog/`}>Changelog</a>
+			<a href={`${base}changelog/`}>Changelog <b>{version}</b></a>
 		</nav>
 	</div>
 	<div class="sl-flex print:hidden">

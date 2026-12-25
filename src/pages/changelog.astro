@@ -15,12 +15,22 @@ const areas = (items: Item[]) => items.reduce<{ name: string | null; items: Item
 // The first picture leads alone when the rest fill their two columns; otherwise all of them make the grid.
 const leads = (release: { hero: string | null; highlights: { src: string }[] }) => !!release.hero && (release.highlights.length === 0 || (release.highlights[0].src === release.hero && release.highlights.length % 2 === 1));
 const grid = (release: { hero: string | null; highlights: Highlight[] }) => leads(release) ? release.highlights.slice(1) : release.highlights;
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+// What a release touched, beside it: its areas when it has them, then what changed and what was fixed.
+const contents = (release: (typeof shown)[number]) => [
+	...(release.added.some((item) => item.group)
+		? areas(release.added).filter((area) => area.name).map((area) => [area.name, `v${release.version}-${slug(area.name!)}`, area.items.length])
+		: [['Added', `v${release.version}-added`, release.added.length]]),
+	['Changed', `v${release.version}-changed`, release.changed.length],
+	['Fixed', `v${release.version}-fixed`, release.fixed.length],
+].filter(([, , n]) => n) as [string, string, number][];
 ---
 
 <Site title="Changelog, iNiR" description="Every iNiR release, newest first." page="changelog">
-	<section class="mast ground">
+	<section class="mast ground" style="--ground: #120d03; --ink: #ffb224">
 		<h1>Changelog</h1>
 		<p><a class="link" href={`${repo}/blob/main/CHANGELOG.md`}>CHANGELOG.md</a><a class="link" href={`${repo}/releases`}>Releases on GitHub</a></p>
+		<nav class="versions num" aria-label="Versions">{shown.map((release) => <a href={`#v${release.version}`}>{release.version}</a>)}</nav>
 	</section>
 	<div class="paper">
 		{shown.map((release, index) => (
@@ -28,6 +38,7 @@ const grid = (release: { hero: string | null; highlights: Highlight[] }) => lead
 				<div class="side">
 					<a class="ver num" href={`#v${release.version}`}>{release.version}</a>
 					<span class="when">{day(release.date)}{release.iris && <><br />iRiS {release.iris}</>}</span>
+					<ul>{contents(release).map(([name, id, n]) => <li><a href={`#${id}`}>{name} <span class="num">{n}</span></a></li>)}</ul>
 				</div>
 				<div class="body">
 					{release.summary && <p class="sum">{release.summary}</p>}
@@ -41,19 +52,19 @@ const grid = (release: { hero: string | null; highlights: Highlight[] }) => lead
 					)}
 					{release.added.length > 0 && (
 						<>
-							<h3>Added</h3>
+							<h3 id={`v${release.version}-added`}>Added</h3>
 							{areas(release.added).map((area) => (
 								<>
-									{area.name && <h4>{area.name}</h4>}
+									{area.name && <h4 id={`v${release.version}-${slug(area.name)}`}>{area.name}</h4>}
 									<ul>{area.items.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul>
 								</>
 							))}
 						</>
 					)}
-					{release.changed.length > 0 && (<><h3>Changed</h3><ul>{release.changed.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul></>)}
+					{release.changed.length > 0 && (<><h3 id={`v${release.version}-changed`}>Changed</h3><ul>{release.changed.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul></>)}
 					{release.fixed.length > 0 && (
 						<details>
-							<summary><h3>Fixed, {release.fixed.length}</h3></summary>
+							<summary><h3 id={`v${release.version}-fixed`}>Fixed, {release.fixed.length}</h3></summary>
 							<ul style="margin-top: 12px">{release.fixed.map((item) => <li>{item.name && <><strong>{item.name}</strong>: </>}<Fragment set:html={item.html} /></li>)}</ul>
 						</details>
 					)}

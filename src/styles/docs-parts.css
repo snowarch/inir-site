@@ -23,14 +23,17 @@
 	padding: 0;
 	border: 0;
 	font: inherit;
+	line-height: 1;
 	white-space: nowrap;
 }
+/* Starlight spaces every block after another and does not know kbd is inline. */
+.sl-markdown-content :is(kbd.keys, kbd.keys *) { margin-top: 0; }
 .sl-markdown-content kbd.keys kbd {
 	padding: 0.02em 0.42em 0.08em;
 	border: 1px solid var(--line-2);
 	border-bottom-width: 2px;
 	background: var(--bg-3);
-	font: 500 0.8em/1.6 var(--mono);
+	font: 500 0.8em/1.4 var(--mono);
 	color: var(--fg);
 }
 .sl-markdown-content kbd.keys > i { font: 400 0.75em var(--mono); font-style: normal; color: var(--fg-3); }

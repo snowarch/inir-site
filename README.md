@@ -11,7 +11,9 @@ https://inir.space.
   `src/styles/site.css` on the tokens in `src/styles/tokens.css`. There are two surfaces: a ground, one flat colour with
   black type, and paper, light or dark as the system says. On the landing each family's ground is the strongest hue of its
   own screenshot, read at build time by `src/lib/ground.ts`; everywhere else it is the brand's amber. Archivo is the
-  site's typeface, Geist Mono is for commands, and each family's name is set in the typeface its desktop uses. Pictures
+  site's typeface, Geist Mono is for commands, and each family speaks in its own type and corners
+  (`src/styles/faces.css`), also on its docs pages (`src/lib/families.ts`). The landing is a run of screens, one
+  gesture each: CSS scroll snapping for touch, a short script in `index.astro` for the wheel and the keys. Pictures
   are real screenshots of the shell and come with the docs; a picture the build doesn't have is left out. The mark is
   `src/assets/inir-mark.svg`.
 - **Versions and release notes** come from iNiR itself: `npm run sync` reads `VERSION` and every section of

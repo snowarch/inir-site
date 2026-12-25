@@ -5,6 +5,7 @@ import '@fontsource-variable/geist-mono';
 import '../styles/tokens.css';
 import '../styles/site.css';
 import { compositors } from '../lib/compositors';
+import { version } from '../lib/data';
 
 interface Props { title: string; description: string; page?: 'home' | 'changelog' | 'hub'; image?: string }
 const { title, description, page = 'home', image = 'shots/readme-hero.webp' } = Astro.props;
@@ -33,7 +34,7 @@ const current = (name: string) => (page === name ? 'page' : undefined);
 			<a class="brand" href={base}><svg viewBox="96 96 320 320" aria-hidden="true"><path d="M96 416V96h80v320zM336 416V214h80v202zM336 96h80v80h-80z"/><path d="M96 96h80l240 320h-80z"/></svg>iNiR</a>
 			<a href={`${base}docs/`}>Docs</a>
 			<a href={`${base}hub/`} aria-current={current('hub')}>Hub</a>
-			<a href={`${base}changelog/`} aria-current={current('changelog')}>Changelog</a>
+			<a href={`${base}changelog/`} aria-current={current('changelog')}>Changelog{version && <span class="now num">{version}</span>}</a>
 			<a class="out" href={repo}>GitHub</a>
 			<a href={discord}>Discord</a>
 			<a class="go" href={`${base}#install`}>Install</a>
