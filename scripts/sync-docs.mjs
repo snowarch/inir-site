@@ -124,7 +124,7 @@ if (!existsSync(listing) || readFileSync(listing, 'utf8') !== listed) {
 writeFileSync(listing, listed);
 
 // What each family's Settings holds, generated from its code (INIR_FAMILIES: an inir-hub checkout's families/).
-const reference = settingsReference(resolve(process.env.INIR_FAMILIES ?? join(root, '..', 'inir-hub', 'families')));
+const reference = settingsReference(resolve(process.env.INIR_FAMILIES ?? join(root, '..', 'inir-hub', 'families')), join(source, '..'));
 for (const page of reference) {
 	const body = page.text.replace(/^# .*\n\n/, '');
 	writeFileSync(join(pages, `${slugOf(page.name)}.md`), ['---', `title: ${JSON.stringify(page.title)}`, 'editUrl: false', '---', '', body].join('\n'));

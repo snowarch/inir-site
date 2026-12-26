@@ -122,11 +122,11 @@ function iris(dir) {
 	return { title: 'Every iRiS setting', root: 'iRiS Settings', subtitles: titles, pages: [...pages].filter(([, s]) => s.size).map(([id, s]) => [titles.get(id)[0], s, titles.get(id)[1]]) };
 }
 
-// A QML library of plain JavaScript, with the libraries it imports.
-function library(file) {
+// A QML library of plain JavaScript, with the libraries it imports; `root:` is the base's own folder.
+function library(file, base) {
 	const scope = createContext({});
 	const code = readFileSync(file, 'utf8').replace(/^\.pragma .*$/gm, '').replace(/^\.import "([^"]+)" as (\w+)$/gm, (_, path, name) => {
-		scope[name] = library(join(dirname(file), path));
+		scope[name] = library(path.startsWith('root:') ? join(base, path.slice(5)) : join(dirname(file), path), base);
 		return '';
 	});
 	runInContext(code, scope, { filename: file, timeout: 1000 });
@@ -134,7 +134,7 @@ function library(file) {
 }
 
 // Settings drawn whole from one list of pages, sections and rows; a page with a view of its own has no rows.
-const rowsOf = (list, title, root) => (dir) => {
+const rowsOf = (list, title, root) => (dir, base) => {
 	const file = join(dir, 'settings', list);
 	if (!existsSync(file)) return null;
 	const said = (row) => {
@@ -144,7 +144,7 @@ const rowsOf = (list, title, root) => (dir) => {
 		return [note && choices && !/[.!?…]$/.test(note) ? `${note}.` : note, choices].filter(Boolean).join(' ');
 	};
 	const pages = [];
-	for (const page of library(file).pages) {
+	for (const page of library(file, base).pages) {
 		const sections = new Map();
 		for (const section of page.sections ?? []) {
 			const rows = new Map(section.rows.filter((row) => row.label).map((row) => [row.label, said(row)]));
@@ -157,7 +157,7 @@ const rowsOf = (list, title, root) => (dir) => {
 
 const intro = (root) => `Every option in ${root}, page by page, read from the family's code each time this site is built. In ${root}, **Ctrl+F** finds any of them and takes you there.`;
 
-export function settingsReference(families) {
+export function settingsReference(families, base) {
 	const out = [];
 	for (const [id, read, name] of [
 		['ii', material, 'REFERENCE_MATERIAL'], ['waffle', waffle, 'REFERENCE_WAFFLE'], ['iris', iris, 'REFERENCE_IRIS'],
@@ -165,7 +165,7 @@ export function settingsReference(families) {
 		['ansi', rowsOf('Options.js', 'Every ANSi setting', 'ANSi Settings'), 'REFERENCE_ANSI'],
 	]) {
 		const dir = join(families, id);
-		const ref = existsSync(dir) ? read(dir) : null;
+		const ref = existsSync(dir) ? read(dir, base) : null;
 		if (!ref || !ref.pages.length) continue;
 		const body = [`# ${ref.title}`, '', intro(ref.root), ''];
 		for (const [page, sections, subtitle] of ref.pages) {

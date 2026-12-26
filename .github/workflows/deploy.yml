@@ -73,6 +73,7 @@ jobs:
           sparse-checkout: |
             docs
             defaults/niri
+            modules/common/models
             scripts/lib
       # inir.space/hub/index.json is the official catalogue `inir hub` and setup read (inir-cli hub.go Official).
       # It is built first: the site's own /hub page reads it, and sync-docs serves it from public/hub.
