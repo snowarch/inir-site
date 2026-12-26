@@ -105,7 +105,13 @@ for (const folder of folders) {
 		}
 	}
 }
-writeFileSync(join(root, 'src', 'shots.generated.json'), JSON.stringify(shots, null, 2) + '\n');
+const listing = join(root, 'src', 'shots.generated.json');
+const listed = JSON.stringify(shots, null, 2) + '\n';
+// Astro keeps a page it has drawn while its text is the same, with the pictures of that time.
+if (!existsSync(listing) || readFileSync(listing, 'utf8') !== listed) {
+	for (const store of ['.astro', 'node_modules/.astro']) rmSync(join(root, store, 'data-store.json'), { force: true });
+}
+writeFileSync(listing, listed);
 
 // What each family's Settings holds, generated from its code (INIR_FAMILIES: an inir-hub checkout's families/).
 const reference = settingsReference(resolve(process.env.INIR_FAMILIES ?? join(root, '..', 'inir-hub', 'families')));
