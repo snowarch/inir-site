@@ -48,9 +48,9 @@ html:has(.cover) { scroll-padding-top: 56px; }
 }
 @media (prefers-reduced-motion: no-preference) { html:has(.cover) { scroll-behavior: smooth; } }
 
-/* Cover: four real desktops side by side, one open and three as spines. Opening another moves the widths and the
+/* Cover: four real desktops side by side, one open and the others as spines. Opening another moves the widths and the
    page's colour together. The pictures keep their size; only the window onto them changes. */
-.cover { --gap: 8px; --h: clamp(300px, min(100svh - 352px - max(0px, 2vw - 29px) * 4, (100vw - 2 * var(--side) - 300px) * 0.5625), 900px); --w: calc(var(--h) * 16 / 9); padding: 0 var(--side) 26px; }
+.cover { --gap: 8px; --h: clamp(300px, min(100svh - 352px - max(0px, 2vw - 29px) * 4, (100vw - 2 * var(--side) - 400px) * 0.5625), 900px); --w: calc(var(--h) * 16 / 9); padding: 0 var(--side) 26px; }
 body { transition: --ground 0.7s var(--ease), --ink 0.7s var(--ease); }
 .lead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 48px; padding: clamp(16px, 3svh, 36px) 0 clamp(20px, 3.4svh, 38px); }
 .lead h1 { max-width: 13em; }
@@ -60,7 +60,7 @@ body { transition: --ground 0.7s var(--ease), --ink 0.7s var(--ease); }
 .copy { padding: 0 0 1px; font: 600 14px/20px var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 .copy:hover { text-decoration-thickness: 2px; }
 .shelf { display: flex; gap: var(--gap); }
-.book { position: relative; display: block; width: calc((100% - var(--w) - 3 * var(--gap)) / 3); cursor: pointer; transition: width 0.7s var(--ease); }
+.book { position: relative; display: block; width: calc((100% - var(--w) - var(--spines) * var(--gap)) / var(--spines)); cursor: pointer; transition: width 0.7s var(--ease); }
 .book:has(:checked) { width: var(--w); cursor: default; }
 .book input { position: absolute; opacity: 0; pointer-events: none; }
 .book .name { display: block; height: 34px; font-size: 21px; line-height: 26px; white-space: nowrap; letter-spacing: -0.02em; }
@@ -165,7 +165,7 @@ html:not(:has(.install)) .foot { padding-top: 28px; }
 .card:hover img { transform: scale(1.03); }
 .say { position: relative; display: flex; flex: 1; flex-direction: column; padding: 13px 15px 13px; background: var(--ground); }
 .say b { font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -0.025em; }
-.say .face-ii { font-weight: 900; } .say .face-waffle, .say .face-iris { font-weight: 600; } .say .face-nihil { font-weight: 300; }
+.say .face-ii { font-weight: 900; } .say .face-waffle, .say .face-iris { font-weight: 600; } .say .face-nihil { font-weight: 300; } .say .face-ansi { font-weight: 700; }
 .say .line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin: 4px 0 12px; font-size: 15px; line-height: 1.38; }
 .say .use { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .say .likes { margin: -2px -5px -2px 0; padding: 2px 8px; background: var(--ink); color: var(--ground); white-space: pre; }

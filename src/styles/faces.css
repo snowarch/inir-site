@@ -1,11 +1,13 @@
 /* Each family speaks in the type its desktop is set in, at the weight its own title token gives it: Material's round
    and heavy Google Sans Flex (Appearance.qml, ROND 100, 900), Waffle's Segoe through Selawik, its open twin, iRiS's
-   Montserrat, and NiHiL's Geist, large and extra light (NDisplay.qml). --r is the family's own corner. */
+   Montserrat, NiHiL's Geist, large and extra light (NDisplay.qml), and ANSi's JetBrains Mono. --r is the family's own corner. */
 .face-ii { font-family: 'Google Sans Flex Variable', var(--sans); font-weight: 900; font-variation-settings: 'ROND' 100; letter-spacing: -0.03em; }
 .face-waffle { font-family: 'Selawik', 'Segoe UI', var(--sans); font-weight: 600; letter-spacing: -0.03em; }
 .face-iris { font-family: 'Montserrat Variable', var(--sans); font-weight: 600; letter-spacing: -0.05em; }
 .face-nihil { font-family: 'Geist Variable', var(--sans); font-weight: 200; letter-spacing: -0.045em; font-feature-settings: 'ss01', 'tnum'; }
+.face-ansi { font-family: 'JetBrains Mono Variable', var(--mono); font-weight: 700; letter-spacing: -0.06em; }
 .of-ii { --voice: 'Google Sans Flex Variable', var(--sans); --r: 28px; }
 .of-waffle { --voice: 'Selawik', 'Segoe UI', var(--sans); --r: 8px; }
 .of-iris { --voice: 'Montserrat Variable', var(--sans); --r: 22px; }
 .of-nihil { --voice: 'Geist Variable', var(--sans); --r: 18px; }
+.of-ansi { --voice: 'JetBrains Mono Variable', var(--mono); --r: 0px; }

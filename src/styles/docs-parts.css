@@ -58,11 +58,13 @@ main:has(.sl-markdown-content :is(li, p)[data-fam], .sl-markdown-content .sp) .f
 :root[data-family='ii'] .sl-markdown-content :is(li, p, figure)[data-fam]:not([data-fam='ii']),
 :root[data-family='waffle'] .sl-markdown-content :is(li, p, figure)[data-fam]:not([data-fam='waffle']),
 :root[data-family='iris'] .sl-markdown-content :is(li, p, figure)[data-fam]:not([data-fam='iris']),
-:root[data-family='nihil'] .sl-markdown-content :is(li, p, figure)[data-fam]:not([data-fam='nihil']) { display: none; }
+:root[data-family='nihil'] .sl-markdown-content :is(li, p, figure)[data-fam]:not([data-fam='nihil']),
+:root[data-family='ansi'] .sl-markdown-content :is(li, p, figure)[data-fam]:not([data-fam='ansi']) { display: none; }
 :root[data-family='ii'] .sl-markdown-content .sp:not([data-fam='ii']),
 :root[data-family='waffle'] .sl-markdown-content .sp:not([data-fam='waffle']),
 :root[data-family='iris'] .sl-markdown-content .sp:not([data-fam='iris']),
-:root[data-family='nihil'] .sl-markdown-content .sp:not([data-fam='nihil']) { opacity: 0.4; }
+:root[data-family='nihil'] .sl-markdown-content .sp:not([data-fam='nihil']),
+:root[data-family='ansi'] .sl-markdown-content .sp:not([data-fam='ansi']) { opacity: 0.4; }
 
 /* Previews */
 .sl-markdown-content figure.pv { margin: 2rem 0; }
@@ -124,8 +126,8 @@ dialog.pv-zoom::backdrop { background: rgb(0 0 0 / 0.82); }
 /* How the parts fit: the looks on top, the base, the runtime and helpers, Niri; the command and inir.space beside. */
 .pv-parts .pt {
 	display: grid;
-	grid-template-columns: repeat(12, minmax(0, 1fr)) minmax(0, 3.6fr);
-	grid-template-areas: 'ii ii ii waffle waffle waffle iris iris iris nihil nihil nihil space' 'more more more more more more more more more more more more space' 'base base base base base base base base base base base base space' 'qsrs qsrs qsrs qsrs qsrs qsrs accel accel accel accel accel accel cli' 'niri niri niri niri niri niri niri niri niri niri niri niri cli';
+	grid-template-columns: repeat(10, minmax(0, 1fr)) minmax(0, 3fr);
+	grid-template-areas: 'ii ii waffle waffle iris iris nihil nihil ansi ansi space' 'more more more more more more more more more more space' 'base base base base base base base base base base space' 'qsrs qsrs qsrs qsrs qsrs accel accel accel accel accel cli' 'niri niri niri niri niri niri niri niri niri niri cli';
 	gap: 3px;
 }
 .sl-markdown-content .pv-parts .pt :is(div, span) { margin: 0; }
@@ -134,14 +136,14 @@ dialog.pv-zoom::backdrop { background: rgb(0 0 0 / 0.82); }
 .pv-parts .pt span { font: 400 0.81rem/1.4 var(--sans); color: var(--fg-2); }
 .pv-parts .pt > div:is(:hover, :focus-visible) { outline: 0; background: var(--ground); }
 .pv-parts .pt > div:is(:hover, :focus-visible) :is(b, span) { color: var(--ink); }
-.pv-parts .pt-ii { grid-area: ii; } .pv-parts .pt-waffle { grid-area: waffle; } .pv-parts .pt-iris { grid-area: iris; } .pv-parts .pt-nihil { grid-area: nihil; }
+.pv-parts .pt-ii { grid-area: ii; } .pv-parts .pt-waffle { grid-area: waffle; } .pv-parts .pt-iris { grid-area: iris; } .pv-parts .pt-nihil { grid-area: nihil; } .pv-parts .pt-ansi { grid-area: ansi; }
 .pv-parts .pt-more { grid-area: more; } .pv-parts .pt-base { grid-area: base; } .pv-parts .pt-qsrs { grid-area: qsrs; }
 .pv-parts .pt-accel { grid-area: accel; } .pv-parts .pt-niri { grid-area: niri; } .pv-parts .pt-cli { grid-area: cli; }
 .pv-parts .pt-space { grid-area: space; }
 .pv-parts .pt-base { background: var(--bg-3); }
 .pv-parts [data-pt-info] code { font: inherit; color: var(--fg); background: none; padding: 0; }
 @media (max-width: 40rem) {
-	.pv-parts .pt { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'ii waffle' 'iris nihil' 'more more' 'base base' 'qsrs accel' 'niri niri' 'cli space'; }
+	.pv-parts .pt { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'ii waffle' 'iris nihil' 'ansi ansi' 'more more' 'base base' 'qsrs accel' 'niri niri' 'cli space'; }
 }
 
 @media (prefers-reduced-motion: reduce) {

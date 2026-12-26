@@ -148,5 +148,6 @@ h1#_top.name { font-size: clamp(3.5rem, 8vw, 7rem); line-height: 0.9; margin-lef
 h1#_top.face-ii { font-weight: 900; }
 h1#_top.face-waffle, h1#_top.face-iris { font-weight: 600; }
 h1#_top.face-nihil { font-weight: 200; }
+h1#_top.face-ansi { font-weight: 700; }
 .content-panel:has(h1.own) + .content-panel { padding-top: 2.5rem; }
 .content-panel .own ~ .fam-pick { display: none !important; }

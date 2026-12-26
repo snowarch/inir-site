@@ -3,7 +3,7 @@
 // comment becomes a picture of the real shell or the parts map (docs-previews.mjs).
 import { preview } from './docs-previews.mjs';
 
-const FAMILIES = { material: 'ii', 'material ii': 'ii', waffle: 'waffle', iris: 'iris', nihil: 'nihil' };
+const FAMILIES = { material: 'ii', 'material ii': 'ii', waffle: 'waffle', iris: 'iris', nihil: 'nihil', ansi: 'ansi' };
 const famOf = (word) => FAMILIES[String(word ?? '').trim().toLowerCase()] ?? null;
 
 const el = (tagName, properties, children = []) => ({ type: 'element', tagName, properties, children });
@@ -11,11 +11,11 @@ const text = (value) => ({ type: 'text', value });
 
 // "iRiS Settings › Island › Layout", "Settings › Wallpaper › Source (Material)". A segment ends at punctuation; a
 // trailing "(Waffle)" names the family instead of being part of the label. Plain "Settings" is Material's.
-const PATH = /(?:\b(Material|Waffle|iRiS|NiHiL) )?\bSettings((?: › [^›.,;:\n]+?)+)(?=$|[.,;:](?:\s|$)| › |\s*\n)/g;
+const PATH = /(?:\b(Material|Waffle|iRiS|NiHiL|ANSi) )?\bSettings((?: › [^›.,;:\n]+?)+)(?=$|[.,;:](?:\s|$)| › |\s*\n)/g;
 function crumbs(head, rest) {
 	let segs = rest.split(' › ').slice(1).map((s) => s.trim());
 	let fam = famOf(head) ?? 'ii';
-	const last = segs.at(-1).match(/^(.*?)\s*\((Material|Waffle|iRiS|NiHiL)\)$/);
+	const last = segs.at(-1).match(/^(.*?)\s*\((Material|Waffle|iRiS|NiHiL|ANSi)\)$/);
 	if (last) { segs[segs.length - 1] = last[1]; fam = famOf(last[2]); }
 	// An unclosed "(" belongs to the sentence, not the label.
 	segs = segs.map((s) => (s.split('(').length > s.split(')').length ? s.slice(0, s.indexOf('(')).trim() : s)).filter(Boolean);
@@ -85,12 +85,12 @@ function skipped(node, ctx) {
 }
 
 // "Material: ...", "**Waffle**: ...", "In iRiS, ..." at the start of a list item or paragraph: that line is one family's.
-const LEAD = /^\s*(?:In )?(Material(?: ii)?|Waffle|iRiS|NiHiL)\b(?: Settings)?\s*(?:\([^)]*\))?\s*[:,]/;
+const LEAD = /^\s*(?:In )?(Material(?: ii)?|Waffle|iRiS|NiHiL|ANSi)\b(?: Settings)?\s*(?:\([^)]*\))?\s*[:,]/;
 
 // "- **Taskbar**: floats along the bottom", "- Material: ...", "- [Install](...): ...": a name and what it is. The name
 // gets a column of its own, so a list is read by its names; a list where every name is a link is a set of doors.
 const upper = (value) => (/^[a-z]+[\s,-]/.test(value) ? value[0].toUpperCase() + value.slice(1) : value);
-const NAME = /^(Material(?: ii)?|Waffle|iRiS|NiHiL)\s*:\s*/;
+const NAME = /^(Material(?: ii)?|Waffle|iRiS|NiHiL|ANSi)\s*:\s*/;
 function term(item) {
 	const kids = [...item.children];
 	const first = kids[0];

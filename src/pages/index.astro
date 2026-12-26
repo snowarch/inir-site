@@ -37,6 +37,10 @@ const about: Record<string, { line: string; doc: string; at: number; plates: Pla
 		line: 'A floating glass bar and one dashboard with every page beside it.', doc: 'nihil/', at: 0.42,
 		plates: [plate('nihil/shots/nihil-dashboard-today', 'Dashboard, Today', 'nihil/'), plate('nihil/shots/nihil-dashboard-media', 'Dashboard, Media', 'nihil/'), plate('inir/shots/settings-nihil', 'Settings', 'config-system/')],
 	},
+	ansi: {
+		line: 'The whole desktop as a terminal draws it: status lines, a tiled board and a command line.', doc: 'ansi/', at: 0.5,
+		plates: [plate('ansi/shots/ansi-looks-box', 'The board', 'ansi/'), plate('ansi/shots/ansi-wallpapers-map', 'Wallpapers, as a map', 'ansi/'), plate('inir/shots/settings-ansi', 'Settings', 'config-system/')],
+	},
 };
 const families = known.filter((family) => about[family.id]).map((family) => ({
 	...family,
@@ -77,7 +81,7 @@ const distros = [
 				<button type="button" class="copy" data-copy={install.join('\n')} aria-label="Copy the install commands">Copy</button>
 			</div>
 		</div>
-		<fieldset class="shelf">
+		<fieldset class="shelf" style={`--spines: ${families.length - 1}`}>
 			<legend class="sr">Family</legend>
 			{families.map((family, index) => (
 				<label class="book" style={`--at: ${family.at}`}>

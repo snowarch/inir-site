@@ -41,6 +41,7 @@ export function note(item: Item): Note {
 const FAMILIES: [string, string, RegExp][] = [
 	['ii', 'Material', /\bMaterial\b/], ['waffle', 'Waffle', /\bWaffle\b/],
 	['iris', 'iRiS', /\b(?:iRiS|Island|AIRISU|Prism)\b/], ['nihil', 'NiHiL', /\bNiHiL\b/],
+	['ansi', 'ANSi', /\bANSi\b/],
 ];
 
 /** A list of notes as tiles: the areas it was written in, then each family with what is only its own. */

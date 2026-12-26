@@ -4,6 +4,7 @@ import '@fontsource/selawik/400.css';
 import '@fontsource/selawik/600.css';
 import '@fontsource-variable/montserrat';
 import '@fontsource-variable/geist';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/faces.css';
 import shots from '../shots.generated.json';
 import { groundOf } from './ground';
@@ -20,7 +21,7 @@ const pages: Record<string, string> = {
 	material: 'ii', 'editorial-style': 'ii', 'organic-edge': 'ii', 'reference-material': 'ii',
 	waffle: 'waffle', 'reference-waffle': 'waffle',
 	iris: 'iris', airisu: 'iris', prism: 'iris', 'reference-iris': 'iris',
-	nihil: 'nihil',
-	ansi: 'ansi',
+	nihil: 'nihil', 'reference-nihil': 'nihil',
+	ansi: 'ansi', 'reference-ansi': 'ansi',
 };
 export const familyOf = (slug: string) => families.find((family) => family.id === pages[slug]);
