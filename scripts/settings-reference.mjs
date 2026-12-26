@@ -1,8 +1,10 @@
 // Every option of each family's Settings, read from the family's own code at build time, so the reference can never
-// lag it: Material's generated search index, Waffle's settings pages, iRiS's option registry. `families` is an
+// lag it: Material's generated search index, Waffle's settings pages, iRiS's option registry, the option lists of
+// NiHiL and ANSi. `families` is an
 // inir-hub checkout's families/ folder; each family missing there is left out.
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { createContext, runInContext } from 'node:vm';
 
 const tr = (text) => [...text.matchAll(/(?:Translation\.tr\()?"((?:[^"\\]|\\.)*)"\)?/g)].map((m) => m[1].replace(/\\"/g, '"'));
 const clean = (text) => String(text ?? '').replace(/\s+/g, ' ').replace(/\\n/g, ' ').trim();
@@ -120,11 +122,48 @@ function iris(dir) {
 	return { title: 'Every iRiS setting', root: 'iRiS Settings', subtitles: titles, pages: [...pages].filter(([, s]) => s.size).map(([id, s]) => [titles.get(id)[0], s, titles.get(id)[1]]) };
 }
 
+// A QML library of plain JavaScript, with the libraries it imports.
+function library(file) {
+	const scope = createContext({});
+	const code = readFileSync(file, 'utf8').replace(/^\.pragma .*$/gm, '').replace(/^\.import "([^"]+)" as (\w+)$/gm, (_, path, name) => {
+		scope[name] = library(join(dirname(file), path));
+		return '';
+	});
+	runInContext(code, scope, { filename: file, timeout: 1000 });
+	return scope;
+}
+
+// Settings drawn whole from one list of pages, sections and rows; a page with a view of its own has no rows.
+const rowsOf = (list, title, root) => (dir) => {
+	const file = join(dir, 'settings', list);
+	if (!existsSync(file)) return null;
+	const said = (row) => {
+		const names = (row.options ?? []).map((option) => option.label).filter(Boolean);
+		const choices = names.length > 1 && names.length < 16 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}.` : '';
+		const note = clean(row.note);
+		return [note && choices && !/[.!?…]$/.test(note) ? `${note}.` : note, choices].filter(Boolean).join(' ');
+	};
+	const pages = [];
+	for (const page of library(file).pages) {
+		const sections = new Map();
+		for (const section of page.sections ?? []) {
+			const rows = new Map(section.rows.filter((row) => row.label).map((row) => [row.label, said(row)]));
+			if (rows.size) sections.set(section.title ?? '', new Map([...(sections.get(section.title ?? '') ?? []), ...rows]));
+		}
+		pages.push([page.title, sections.size ? sections : new Map([['', new Map()]]), clean(page.summary).replace(/\.$/, '')]);
+	}
+	return { title, root, pages };
+};
+
 const intro = (root) => `Every option in ${root}, page by page, read from the family's code each time this site is built. In ${root}, **Ctrl+F** finds any of them and takes you there.`;
 
 export function settingsReference(families) {
 	const out = [];
-	for (const [id, read, name] of [['ii', material, 'REFERENCE_MATERIAL'], ['waffle', waffle, 'REFERENCE_WAFFLE'], ['iris', iris, 'REFERENCE_IRIS']]) {
+	for (const [id, read, name] of [
+		['ii', material, 'REFERENCE_MATERIAL'], ['waffle', waffle, 'REFERENCE_WAFFLE'], ['iris', iris, 'REFERENCE_IRIS'],
+		['nihil', rowsOf('NihilOptions.js', 'Every NiHiL setting', 'NiHiL Settings'), 'REFERENCE_NIHIL'],
+		['ansi', rowsOf('Options.js', 'Every ANSi setting', 'ANSi Settings'), 'REFERENCE_ANSI'],
+	]) {
 		const dir = join(families, id);
 		const ref = existsSync(dir) ? read(dir) : null;
 		if (!ref || !ref.pages.length) continue;
