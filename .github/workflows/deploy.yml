@@ -110,8 +110,8 @@ jobs:
           ready=true
           if [ -n "$minimum" ]; then
             raw="https://raw.githubusercontent.com/snowarch/iNiR/${base:?}"
-            version=$(curl -fsSL --max-time 15 "$raw/VERSION")
-            cli=$(curl -fsSL --max-time 15 "$raw/sdata/prebuilt.json" | jq -er '.cli.version')
+            version=$(curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$raw/VERSION")
+            cli=$(curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$raw/sdata/prebuilt.json" | jq -er '.cli.version')
             if [ "$(printf '%s\n%s\n' "$minimum" "$version" | sort -V | head -1)" != "$minimum" ] ||
                [ "$(printf '%s\n%s\n' 0.2.24 "$cli" | sort -V | head -1)" != 0.2.24 ]; then
               ready=false
@@ -154,8 +154,8 @@ jobs:
             [ -n "$minimum" ] || continue
             [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || exit 1
             raw="https://raw.githubusercontent.com/snowarch/iNiR/$commit"
-            version=$(curl -fsSL --max-time 15 "$raw/VERSION")
-            cli=$(curl -fsSL --max-time 15 "$raw/sdata/prebuilt.json" | jq -er '.cli.version')
+            version=$(curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$raw/VERSION")
+            cli=$(curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$raw/sdata/prebuilt.json" | jq -er '.cli.version')
             if [ "$(printf '%s\n%s\n' "$minimum" "$version" | sort -V | head -1)" != "$minimum" ] ||
                [ "$(printf '%s\n%s\n' 0.2.24 "$cli" | sort -V | head -1)" != 0.2.24 ]; then
               echo "::error::NiHiL reset needs a compatible base and migration-aware CLI (0.2.24 or newer)"
