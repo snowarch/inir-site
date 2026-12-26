@@ -44,6 +44,7 @@ export default defineConfig({
 			customCss: ['@fontsource-variable/archivo/wdth.css', '@fontsource-variable/geist-mono', './src/styles/tokens.css', './src/styles/theme.css', './src/styles/docs-parts.css'],
 			// The site's links in the header; light or dark as the system says.
 			components: {
+				Head: './src/components/docs/Head.astro',
 				Header: './src/components/docs/Header.astro',
 				ThemeProvider: './src/components/docs/ThemeProvider.astro',
 				ThemeSelect: './src/components/docs/ThemeSelect.astro',

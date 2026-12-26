@@ -5,10 +5,12 @@ import '@fontsource-variable/geist-mono';
 import '../styles/tokens.css';
 import '../styles/site.css';
 import { compositors } from '../lib/compositors';
+import { cardOf } from '../lib/card';
 import { version } from '../lib/data';
 
-interface Props { title: string; description: string; page?: 'home' | 'changelog' | 'hub'; image?: string }
-const { title, description, page = 'home', image = 'shots/readme-hero.webp' } = Astro.props;
+interface Props { title: string; description: string; page?: 'home' | 'changelog' | 'hub' }
+const { title, description, page = 'home' } = Astro.props;
+const card = cardOf(page);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const repo = 'https://github.com/snowarch/iNiR';
 const discord = 'https://discord.gg/pAPTfAhZUJ';
@@ -26,7 +28,13 @@ const current = (name: string) => (page === name ? 'page' : undefined);
 		<link rel="icon" href={`${base}icon.svg`} type="image/svg+xml" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:image" content={new URL(`${base}${image}`, Astro.site).href} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="iNiR" />
+		<meta property="og:url" content={new URL(Astro.url.pathname.replace(/\.html\/$/, '.html'), Astro.site).href} />
+		<meta property="og:image" content={card.src} />
+		<meta property="og:image:width" content={String(card.width)} />
+		<meta property="og:image:height" content={String(card.height)} />
+		<meta property="og:image:alt" content={card.alt} />
 		<meta name="twitter:card" content="summary_large_image" />
 	</head>
 	<body>

@@ -1,6 +1,7 @@
 // The page takes its colour from the picture on it, as the shell does from the wallpaper. Read at build time: the
 // picture's strongest hue, at the lightness from 0.68 up where sRGB holds the most of it, so black type reads on any,
-// and never past the chroma of a printed ink: magenta goes fluorescent on a screen.
+// and never past the chroma of a printed ink: magenta goes fluorescent on a screen. A picture without colour gives a
+// silver page: its strongest hue is some icon in the dock.
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -36,6 +37,7 @@ export async function groundOf(path: string): Promise<string> {
 		bin.a += a * weight;
 		bin.b += b * weight;
 	}
+	if (bins.reduce((sum, bin) => sum + bin.weight, 0) / (data.length / 3) < 0.0008) return '--ground: oklch(0.83 0 0); --ink: oklch(0.17 0 0)';
 	const top = bins.reduce((best, bin) => (bin.weight > best.weight ? bin : best));
 	const hue = Math.atan2(top.b, top.a);
 	let best = { L: 0.7, C: 0 };

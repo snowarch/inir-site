@@ -19,26 +19,26 @@ type Plate = { src: string; title: string; doc: string };
 const here = (plates: Plate[]) => plates.filter((plate) => existsSync(join(process.cwd(), 'public', plate.src)));
 const plate = (src: string, title: string, doc: string): Plate => ({ src: `docs-media/${src}.webp`, title, doc });
 
-// What each family is, from docs/PANEL_FAMILIES.md; `at` is the part of its picture a spine shows.
-const about: Record<string, { line: string; doc: string; at: number; plates: Plate[] }> = {
+// What each family is, from docs/PANEL_FAMILIES.md.
+const about: Record<string, { line: string; doc: string; plates: Plate[] }> = {
 	ii: {
-		line: 'The default. A bar on any edge, two sidebars, a dock and the overview.', doc: 'material/', at: 0.66,
+		line: 'The default. A bar on any edge, two sidebars, a dock and the overview.', doc: 'material/',
 		plates: [plate('ii/shots/material-sidebars-right', 'Right sidebar', 'material/'), plate('inir/shots/settings-material', 'Settings', 'config-system/'), plate('ii/shots/material-bar-vertical', 'The bar on a side', 'material/')],
 	},
 	waffle: {
-		line: 'A taskbar with Start, Action Center and Notification Center, laid out like Windows 11.', doc: 'waffle/', at: 0.6,
+		line: 'A taskbar with Start, Action Center and Notification Center, laid out like Windows 11.', doc: 'waffle/',
 		plates: [plate('waffle/shots/waffle-start-left', 'Start', 'waffle/'), plate('waffle/shots/waffle-panels-action', 'Action Center', 'waffle/'), plate('inir/shots/settings-waffle', 'Settings', 'config-system/')],
 	},
 	iris: {
-		line: 'One Island on a screen edge that grows into whatever you open.', doc: 'iris/', at: 0.5,
+		line: 'One Island on a screen edge that grows into whatever you open.', doc: 'iris/',
 		plates: [plate('inir/shots/readme-hero', 'The Island, open on music', 'iris/'), plate('inir/shots/settings-iris', 'Settings', 'config-system/'), plate('iris/shots/iris-dock-left', 'The Dock on the left', 'iris/')],
 	},
 	nihil: {
-		line: 'A floating glass bar and one dashboard with every page beside it.', doc: 'nihil/', at: 0.42,
+		line: 'A floating glass bar and one dashboard with every page beside it.', doc: 'nihil/',
 		plates: [plate('nihil/shots/nihil-dashboard-today', 'Dashboard, Today', 'nihil/'), plate('nihil/shots/nihil-dashboard-media', 'Dashboard, Media', 'nihil/'), plate('inir/shots/settings-nihil', 'Settings', 'config-system/')],
 	},
 	ansi: {
-		line: 'The whole desktop as a terminal draws it: status lines, a tiled board and a command line.', doc: 'ansi/', at: 0.5,
+		line: 'The whole desktop as a terminal draws it: status lines, a tiled board and a command line.', doc: 'ansi/',
 		plates: [plate('ansi/shots/ansi-looks-box', 'The board', 'ansi/'), plate('ansi/shots/ansi-wallpapers-map', 'Wallpapers, as a map', 'ansi/'), plate('inir/shots/settings-ansi', 'Settings', 'config-system/')],
 	},
 };

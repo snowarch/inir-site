@@ -60,6 +60,15 @@ const known = new Set(folders.flatMap((folder) => folder.files.map((file) => bas
 const route = (name, hash = '') => `${base}docs/${slugOf(name) ? slugOf(name) + '/' : ''}${hash}`;
 const link = (name) => `/docs/${slugOf(name) ? slugOf(name) + '/' : ''}`;
 
+// What a pasted link says of the page: its first sentences, without the markup.
+function opening(body) {
+	const first = body.split(/\n\s*\n/).map((part) => part.trim()).find((part) => /^[A-Za-z*`[]/.test(part) && !part.includes('<!--'));
+	const text = (first ?? '').replace(/\s+/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`]/g, '');
+	if (text.length <= 200) return text;
+	const whole = text.slice(0, 200).match(/^.*[.!?](?=\s)/)?.[0];
+	return whole ?? `${text.slice(0, 197).replace(/\s+\S*$/, '')}…`;
+}
+
 function relink(text, id, rootMedia) {
 	return text
 		.replace(/\]\(([A-Za-z0-9_]+)(\.md)?(#[^)]*)?\)/g, (match, name, _ext, hash) =>
@@ -89,7 +98,8 @@ for (const folder of folders) {
 		const heading = raw.match(/^#\s+(.+)$/m);
 		const title = heading ? heading[1].trim() : name.replace(/_/g, ' ');
 		const body = heading ? raw.replace(heading[0], '').replace(/^\s*\n/, '') : raw;
-		const front = ['---', `title: ${JSON.stringify(title)}`, `editUrl: ${JSON.stringify(virtual.get(join(folder.dir, file))?.edit ?? folder.edit + file)}`, '---', ''];
+		const about = opening(body);
+		const front = ['---', `title: ${JSON.stringify(title)}`, ...(about ? [`description: ${JSON.stringify(about)}`] : []), `editUrl: ${JSON.stringify(virtual.get(join(folder.dir, file))?.edit ?? folder.edit + file)}`, '---', ''];
 		writeFileSync(join(pages, `${slugOf(name) || 'index'}.md`), front.join('\n') + relink(body, folder.id, rootMedia));
 	}
 	// A page's pictures, linked as images/, assets/ or shots/ beside it; shots/ without its shots.json is plain pictures.

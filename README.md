@@ -15,7 +15,8 @@ https://inir.space.
   (`src/styles/faces.css`), also on its docs pages (`src/lib/families.ts`). The landing is a run of screens, one
   gesture each: CSS scroll snapping for touch, a short script in `index.astro` for the wheel and the keys. Pictures
   are real screenshots of the shell and come with the docs; a picture the build doesn't have is left out. The mark is
-  `src/assets/inir-mark.svg`.
+  `src/assets/inir-mark.svg`. A pasted link shows a card made from the same pictures (`src/lib/card.ts`): all the
+  families, the latest release on `/changelog`, or the family a docs page is about.
 - **Versions and release notes** come from iNiR itself: `npm run sync` reads `VERSION` and every section of
   `CHANGELOG.md` beside `docs/` (a section's bold line names the iRiS version) and writes
   `src/release.generated.json`. The landing page, What's new and `/changelog` follow it, so a release shows up on
