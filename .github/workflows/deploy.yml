@@ -110,9 +110,10 @@ jobs:
           minimum=$(jq -r 'select(.versionEpoch == 1) | .minInir' hub/families/nihil/hub.json)
           ready=true
           if [ -n "$minimum" ]; then
-            raw="https://raw.githubusercontent.com/snowarch/iNiR/${base:?}"
-            version=$(curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$raw/VERSION")
-            cli=$(curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$raw/sdata/prebuilt.json" | jq -er '.cli.version')
+            # Through git, as every other source here: raw.githubusercontent.com answers 503 for minutes at a time.
+            git -C inir fetch -q --depth=1 origin "${base:?}"
+            version=$(git -C inir show "$base:VERSION")
+            cli=$(git -C inir show "$base:sdata/prebuilt.json" | jq -er '.cli.version')
             if [ "$(printf '%s\n%s\n' "$minimum" "$version" | sort -V | head -1)" != "$minimum" ] ||
                [ "$(printf '%s\n%s\n' 0.2.24 "$cli" | sort -V | head -1)" != 0.2.24 ]; then
               ready=false
@@ -151,9 +152,9 @@ jobs:
             minimum=$(jq -r '.items[] | select(.id == "nihil" and .versionEpoch == 1) | .minInir' "$index")
             [ -n "$minimum" ] || continue
             [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || exit 1
-            raw="https://raw.githubusercontent.com/snowarch/iNiR/$commit"
-            version=$(curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$raw/VERSION")
-            cli=$(curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$raw/sdata/prebuilt.json" | jq -er '.cli.version')
+            git -C inir fetch -q --depth=1 origin "$commit"
+            version=$(git -C inir show "$commit:VERSION")
+            cli=$(git -C inir show "$commit:sdata/prebuilt.json" | jq -er '.cli.version')
             if [ "$(printf '%s\n%s\n' "$minimum" "$version" | sort -V | head -1)" != "$minimum" ] ||
                [ "$(printf '%s\n%s\n' 0.2.24 "$cli" | sort -V | head -1)" != 0.2.24 ]; then
               echo "::error::NiHiL reset needs a compatible base and migration-aware CLI (0.2.24 or newer)"
