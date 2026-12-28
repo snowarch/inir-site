@@ -11,7 +11,7 @@ import { compositors, listOf, runsOn } from '../lib/compositors';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const docs = (path = '') => `${base}docs/${path}`;
-const install = ['git clone https://github.com/snowarch/inir.git', 'cd inir', './setup install'];
+const install = ['curl -fsSL https://inir.space/install | bash'];
 const latest = releases[0];
 
 // Pictures come with the docs, made from the real shell (sync-docs.mjs). One the build doesn't have is left out.
@@ -78,7 +78,7 @@ const distros = [
 			<h1>A Linux desktop shell in {count} designs</h1>
 			<div class="cmd">
 				<code>{install.map((line) => <span class="ln">{line}</span>)}</code>
-				<button type="button" class="copy" data-copy={install.join('\n')} aria-label="Copy the install commands">Copy</button>
+				<button type="button" class="copy" data-copy={install.join('\n')} aria-label="Copy the install command">Copy</button>
 			</div>
 		</div>
 		<fieldset class="shelf" style={`--spines: ${families.length - 1}`}>
