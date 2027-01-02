@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# iNiR's installer:
+#
+#   curl -fsSL https://inir.space/install | bash
+#
+# Downloads iNiR to ~/inir (INIR_DIR names another folder) and opens its setup, which asks what to install before it
+# changes anything. What follows `bash -s --` goes to setup: `curl … | bash -s -- -y` takes the defaults.
+# The same by hand: git clone https://github.com/snowarch/inir.git && cd inir && ./setup install
+set -euo pipefail
+
+repo=https://github.com/snowarch/inir.git
+part=""
+
+bold=$'\e[1m' lit=$'\e[38;2;107;80;255m' under=$'\e[48;2;107;80;255m' dim=$'\e[2m' off=$'\e[0m'
+full=━ track=━ rest=$'\e[38;5;240m'
+[[ "${COLORTERM:-}" == truecolor || "${COLORTERM:-}" == 24bit ]] || { lit=$'\e[38;5;99m'; under=$'\e[48;5;99m'; }
+[[ "${TERM:-}" != linux ]] || { lit=$'\e[94m'; under=""; rest=""; full=■; track=·; }
+[[ -z "${NO_COLOR:-}" && -t 1 ]] || { bold="" lit="" under="" dim="" off="" rest="" track=─; }
+
+say() { printf '  %s\n' "$*"; }
+fail() {
+  [[ ! -t 1 ]] || printf '\r\e[K\e[?25h'
+  printf '  %s\n' "$@" >&2
+  exit 1
+}
+
+# The mark the setup opens with, so one follows the other.
+mark() { # WHAT IT IS
+  local corner="█"
+  [[ -z "$under" ]] || corner="$under▄$off"
+  printf '\n  %s%s█▄%s   ██\n' "$corner" "$lit" "$off"
+  printf '  ██%s▀█▄%s ▄▄   %siNiR%s\n' "$lit" "$off" "$bold" "$off"
+  printf '  ██ %s▀█▄%s██   %s%s%s\n' "$lit" "$off" "$dim" "$1" "$off"
+  printf '  ██   %s▀%s██\n\n' "$lit" "$off"
+}
+
+bar() { # PERCENT WHAT
+  [[ -t 1 ]] || return 0
+  local i done="" left=""
+  for ((i = 0; i < 30; i++)); do if ((i < $1 * 30 / 100)); then done+="$full"; else left+="$track"; fi; done
+  printf '\r\e[?25l  %s%s%s%s%s %3d%%  %s\e[K' "$lit" "$done" "$off$rest" "$left" "$off" "$1" "$2"
+}
+
+# git counts what the server prepares and then what arrives, each from 0 to 100. FROM and TO are the part of the whole
+# that this download is.
+follow() { # FROM TO
+  local step at
+  while IFS= read -r -d $'\r' step || [[ -n "$step" ]]; do
+    if [[ "$step" =~ (Counting|Compressing|Receiving)\ objects:\ +([0-9]+)% ]]; then
+      case "${BASH_REMATCH[1]}" in
+        Counting) at=$((BASH_REMATCH[2] / 10)) ;;
+        Compressing) at=$((10 + BASH_REMATCH[2] / 10)) ;;
+        Receiving) at=$((20 + BASH_REMATCH[2] * 8 / 10)) ;;
+      esac
+      bar $(($1 + at * ($2 - $1) / 100)) "Downloading iNiR"
+    fi
+    [[ "$step" != *"fatal: "* ]] || { step="${step#*fatal: }"; printf '%s\n' "${step%%$'\n'*}" >>"$part.why"; }
+  done
+}
+
+get_git() {
+  command -v git >/dev/null 2>&1 && return
+  say "iNiR comes through git, which is not here yet: installing it"
+  if command -v pacman >/dev/null 2>&1; then sudo pacman -S --needed --noconfirm git
+  elif command -v apt-get >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y git
+  elif command -v dnf >/dev/null 2>&1; then sudo dnf install -y git
+  elif command -v xbps-install >/dev/null 2>&1; then sudo xbps-install -Sy git
+  elif command -v moss >/dev/null 2>&1; then sudo moss install -y git
+  fi || true
+  command -v git >/dev/null 2>&1 || fail "Install git with your package manager and run this again."
+}
+
+# Everything but the old versions of each file: 30 MB in place of 200. git brings one of those if it is ever asked for.
+download() { # FOLDER
+  part="$1.part"
+  rm -rf "$part" "$part.why"
+  mkdir -p "$(dirname "$1")"
+  trap 'rm -rf "$part" "$part.why"; [[ ! -t 1 ]] || printf "\e[?25h"' EXIT
+  trap 'printf "\n"; exit 130' INT TERM
+  bar 0 "Downloading iNiR"
+  [[ -t 1 ]] || say "Downloading iNiR to $1"
+  LC_ALL=C git clone --progress --no-checkout --filter=blob:none "$repo" "$part" 2>&1 | follow 0 25 ||
+    fail "Could not download iNiR: $(tail -n1 "$part.why" 2>/dev/null || echo "git stopped")" "Nothing was installed. Run this again once it is solved."
+  # The files of this version in one download that can be counted; the checkout fetches whatever is missing.
+  git -C "$part" ls-tree -r HEAD | awk '$2 == "blob" { print $3 }' | sort -u |
+    LC_ALL=C git -C "$part" -c fetch.negotiationAlgorithm=noop fetch --progress --no-tags --no-write-fetch-head \
+      --recurse-submodules=no --filter=blob:none --stdin origin 2>&1 | follow 25 100 || true
+  git -C "$part" checkout --quiet HEAD -- 2>>"$part.why" ||
+    fail "Could not download iNiR: $(tail -n1 "$part.why")" "Nothing was installed. Run this again once it is solved."
+  mv -T "$part" "$1"
+  rm -f "$part.why"
+  [[ ! -t 1 ]] || printf '\r\e[K\e[?25h'
+  trap - EXIT INT TERM
+}
+
+main() {
+  [[ "$(uname -s)" == Linux ]] || fail "iNiR is a desktop for Linux; this is $(uname -s)."
+  [[ "$(id -u)" != 0 ]] || fail "Run this as your own user. Setup asks for your password when it needs it."
+  local dir="${INIR_DIR:-$HOME/inir}"
+  mark "A desktop shell for Niri, Umbriel and Hyprland"
+  get_git
+  if [[ -e "$dir/.git" && -x "$dir/setup" && -f "$dir/shell.qml" ]]; then
+    say "iNiR is already in $dir"
+    git -C "$dir" pull --quiet --ff-only 2>/dev/null || say "It could not be updated, so this goes on with the version there"
+  elif [[ -e "$dir" && -n "$(ls -A "$dir" 2>/dev/null)" ]]; then
+    fail "$dir has something else in it." "Choose another folder: curl -fsSL https://inir.space/install | INIR_DIR=~/somewhere bash"
+  else
+    [[ ! -d "$dir" ]] || rmdir "$dir"
+    download "$dir"
+  fi
+  cd "$dir"
+  # This script is the input of the bash that runs it: setup talks to the terminal itself.
+  if [[ ! -t 0 ]] && { : </dev/tty; } 2>/dev/null; then
+    exec ./setup install "$@" </dev/tty
+  fi
+  exec ./setup install "$@"
+}
+
+# Last line on purpose: a download cut halfway runs nothing.
+main "$@"
